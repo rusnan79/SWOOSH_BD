@@ -423,7 +423,28 @@
   .confirm-actions{ display:flex; gap:10px; }
   .confirm-actions .btn{ flex:1; }
 
+  /* sale offer */
+  .sale-btn{ padding:10px 16px; min-height:42px; font-size:13px; }
+  .sale-dot{ width:8px; height:8px; border-radius:50%; background:var(--ink-dim); flex:none; transition:background .2s, box-shadow .2s; }
+  .sale-dot.on{ background:var(--good); box-shadow:0 0 0 3px rgba(46,213,115,.2); }
+  .sale-preview{
+    background:#0a0a0a; color:#fff; border-radius:var(--r-sm); padding:11px 14px;
+    font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; line-height:1.5;
+    word-break:break-word;
+  }
+  .sale-preview.off{ background:rgba(255,255,255,.05); color:var(--ink-dim); text-transform:none; letter-spacing:.02em; font-weight:500; font-size:12.5px; }
+  .sale-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .sale-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 14px; border-bottom:1px solid var(--line); }
+  .sale-row:last-child{ border-bottom:none; }
+  .sale-row.has{ background:rgba(59,127,255,.09); }
+  .sale-row-label{ font-size:14px; color:var(--ink-soft); }
+  .sale-row.has .sale-row-label{ color:var(--white); font-weight:500; }
+  .sale-pct{ display:flex; align-items:center; gap:6px; flex:none; }
+  .sale-pct input{ width:70px; padding:9px 8px; text-align:center; font-size:16px; }
+  .sale-pct span{ color:var(--ink-dim); font-size:14px; }
+
   @media(max-width:480px){
+    .sale-btn{ padding:9px 13px; font-size:12.5px; }
     .topbar{ padding:calc(12px + env(safe-area-inset-top)) 14px 12px; }
     .stats-row, .toolbar, .grid-wrap{ padding-left:14px; padding-right:14px; }
     .toolbar{ top:60px; }
@@ -471,6 +492,9 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost sale-btn" id="saleBtn" title="Sale offer — discount on / off">
+        <span class="sale-dot" id="saleDot"></span>Sale offer
+      </button>
       <span class="user-chip" id="userChip"></span>
       <button class="icon-btn" id="logoutBtn" title="Log out" aria-label="Log out">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -632,6 +656,59 @@
   </div>
 </div>
 
+<!-- ============ SALE OFFER MODAL ============ -->
+<div id="saleOverlay" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="saleModalTitle">
+    <div class="modal-header">
+      <h2 id="saleModalTitle">Sale offer</h2>
+      <button type="button" class="icon-btn" id="saleCloseBtn" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="saleForm" class="modal-body" novalidate>
+      <label class="toggle">
+        <input type="checkbox" id="saleActive" checked>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Sale is ON</span>
+      </label>
+
+      <div class="field">
+        <span class="field-label">Banner preview <span class="field-optional">(website-er upore moving line)</span></span>
+        <div class="sale-preview" id="salePreview"></div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Sale name <span class="field-optional">(optional)</span></span>
+        <input type="text" id="saleTitle" maxlength="40" placeholder="Winter Sale" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span class="field-label">Flat discount % per category</span>
+        <div class="sale-list" id="saleRows"></div>
+        <span class="field-hint">Jei category-te discount dibe tar ghor-e <b>% lekho</b> (1–90). Khali rakhle discount nai. Website-e <b>original price kata</b> thake, pashe <b>notun price</b> o <b>-% OFF</b> tag dekhay; Bag ar WhatsApp message-eo discount price jay.</span>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Custom banner text <span class="field-optional">(optional)</span></span>
+        <textarea id="saleBannerText" rows="2" maxlength="240" placeholder="Khali rakho — banner nijei toiri hobe"></textarea>
+        <span class="field-hint">Khali rakhle upore-r category/% theke banner auto toiri hoy.</span>
+      </label>
+
+      <button type="button" class="link-btn" id="saleResetBtn">Winter offer-e fire jao (Sneakers 30%, Jackets / Hoodies / Sweaters / Shawl 20%)</button>
+    </form>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="saleCancelBtn">Cancel</button>
+      <button type="submit" form="saleForm" class="btn btn-primary" id="saleSaveBtn">
+        <span class="btn-text">Save sale</span>
+        <span class="btn-spinner hidden" id="saleSaveSpinner"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="sale.js"></script>
 <script type="module">
 'use strict';
 
@@ -853,9 +930,11 @@ onAuthStateChanged(auth, (user) => {
     appView.classList.remove('hidden');
     userChip.textContent = user.email || '';
     subscribeToProducts();
+    subscribeToSale();
   } else {
     appView.classList.add('hidden');
     loginView.classList.remove('hidden');
+    unsubscribeSaleDoc();
     if (state.unsubscribeProducts){ state.unsubscribeProducts(); state.unsubscribeProducts = null; }
     state.products = [];
     state.loaded = false;
@@ -1278,10 +1357,139 @@ confirmDeleteBtn.addEventListener('click', async () => {
   }
 });
 
+/* ---------------- Sale offer (discount on/off + % per category) ---------------- */
+const saleBtn = $('saleBtn'), saleDot = $('saleDot'), saleOverlay = $('saleOverlay');
+const saleCloseBtn = $('saleCloseBtn'), saleCancelBtn = $('saleCancelBtn'), saleForm = $('saleForm');
+const saleActive = $('saleActive'), saleTitle = $('saleTitle'), saleBannerText = $('saleBannerText');
+const saleRows = $('saleRows'), salePreview = $('salePreview'), saleResetBtn = $('saleResetBtn');
+const saleSaveBtn = $('saleSaveBtn'), saleSaveSpinner = $('saleSaveSpinner');
+let unsubscribeSale = null, saleSaving = false;
+
+function subscribeToSale(){
+  if (unsubscribeSale) return;
+  unsubscribeSale = onSnapshot(doc(db, 'settings', 'sale'), (snap) => {
+    if (window.SwooshSale) window.SwooshSale.apply(snap.exists() ? snap.data() : null);
+    renderSaleDot();
+  }, (err) => { console.error(err); renderSaleDot(); });
+}
+function unsubscribeSaleDoc(){
+  if (unsubscribeSale){ unsubscribeSale(); unsubscribeSale = null; }
+}
+function renderSaleDot(){
+  const live = !!(window.SwooshSale && window.SwooshSale.isLive());
+  saleDot.classList.toggle('on', live);
+  saleBtn.title = live ? 'Sale is ON — tap to edit' : 'Sale is OFF — tap to set up';
+}
+
+function currentSaleCfg(){
+  return window.SwooshSale ? window.SwooshSale.get() : { active: true, title: '', bannerText: '', discounts: {} };
+}
+
+function fillSaleForm(cfg){
+  saleActive.checked = cfg.active;
+  saleTitle.value = cfg.title || '';
+  saleBannerText.value = cfg.bannerText || '';
+  saleRows.innerHTML = TYPE_OPTIONS.map(([v, l]) => `
+    <div class="sale-row${cfg.discounts[v] ? ' has' : ''}" data-row="${v}">
+      <span class="sale-row-label">${esc(l)}</span>
+      <label class="sale-pct">
+        <input type="text" inputmode="numeric" maxlength="2" data-type="${v}" value="${cfg.discounts[v] || ''}" placeholder="0" aria-label="${esc(l)} discount percent" autocomplete="off">
+        <span>%</span>
+      </label>
+    </div>`).join('');
+  updateSalePreview();
+}
+
+function collectSale(){
+  const discounts = {};
+  let bad = '';
+  saleRows.querySelectorAll('input[data-type]').forEach((inp) => {
+    const raw = inp.value.trim();
+    if (!raw) return;
+    const n = Number(raw);
+    if (!/^\d{1,2}$/.test(raw) || n > 90){ if (!bad) bad = typeLabel(inp.dataset.type); return; }
+    if (n > 0) discounts[inp.dataset.type] = n;
+  });
+  return {
+    bad,
+    cfg: {
+      active: saleActive.checked,
+      title: saleTitle.value.trim().slice(0, 40),
+      bannerText: saleBannerText.value.trim().slice(0, 240),
+      discounts,
+    },
+  };
+}
+
+function updateSalePreview(){
+  const { cfg } = collectSale();
+  const hasAny = Object.keys(cfg.discounts).length > 0;
+  saleRows.querySelectorAll('.sale-row').forEach((row) => {
+    const inp = row.querySelector('input');
+    row.classList.toggle('has', !!cfg.discounts[inp.dataset.type]);
+  });
+  if (cfg.active && hasAny){
+    salePreview.classList.remove('off');
+    salePreview.textContent = window.SwooshSale ? window.SwooshSale.buildBanner(cfg) : 'SALE';
+  } else {
+    salePreview.classList.add('off');
+    salePreview.textContent = !cfg.active ? 'Sale is OFF — website-e kono discount / banner dekhabe na.' : 'Kono category-te % deya nai — discount dekhabe na.';
+  }
+}
+
+function openSaleModal(){
+  fillSaleForm(currentSaleCfg());
+  saleOverlay.classList.remove('hidden');
+}
+function closeSaleModal(){
+  if (saleSaving) return;
+  saleOverlay.classList.add('hidden');
+}
+
+saleBtn.addEventListener('click', openSaleModal);
+saleCloseBtn.addEventListener('click', closeSaleModal);
+saleCancelBtn.addEventListener('click', closeSaleModal);
+saleOverlay.addEventListener('click', (e) => { if (e.target === saleOverlay) closeSaleModal(); });
+saleRows.addEventListener('input', updateSalePreview);
+saleActive.addEventListener('change', updateSalePreview);
+saleTitle.addEventListener('input', updateSalePreview);
+saleBannerText.addEventListener('input', updateSalePreview);
+saleResetBtn.addEventListener('click', () => {
+  const d = window.SwooshSale ? window.SwooshSale.DEFAULT : { active: true, title: 'Winter Sale', bannerText: '', discounts: {} };
+  fillSaleForm({ active: true, title: d.title, bannerText: '', discounts: { ...d.discounts } });
+});
+
+saleForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (saleSaving) return;
+  const { cfg, bad } = collectSale();
+  if (bad){
+    toast(`${bad}: % must be a whole number from 1 to 90 (khali rakhle discount nai).`, 'error');
+    return;
+  }
+  saleSaving = true;
+  saleSaveBtn.disabled = true;
+  saleSaveSpinner.classList.remove('hidden');
+  try {
+    await setDoc(doc(db, 'settings', 'sale'), { ...cfg, updatedAt: serverTimestamp() });
+    saleSaving = false;
+    closeSaleModal();
+    toast(cfg.active && Object.keys(cfg.discounts).length ? 'Sale saved — website-e live.' : 'Saved — sale ekhon OFF.', 'success');
+  } catch (err){
+    console.error(err);
+    toast('Could not save sale: ' + (err.message || 'unknown error') + ' — firestore.rules-e "settings" rule add korecho?', 'error');
+  } finally {
+    saleSaving = false;
+    saleSaveBtn.disabled = false;
+    saleSaveSpinner.classList.add('hidden');
+  }
+});
+
 /* ---------------- misc ---------------- */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!confirmOverlay.classList.contains('hidden')) closeConfirm();
+  if (!saleOverlay.classList.contains('hidden')) closeSaleModal();
+  else if (!confirmOverlay.classList.contains('hidden')) closeConfirm();
   else if (!modalOverlay.classList.contains('hidden')) closeModal();
 });
 </script>
