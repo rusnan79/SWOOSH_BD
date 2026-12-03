@@ -1,0 +1,282 @@
+/* =====================================================================
+   SWOOSH SALE  —  shob discount-er hishab + upor-er moving banner, ek jaygay.
+   index.html, shop.html, admin.html, shobai ei file use kore.
+
+   Rule bodlate chao?  ->  admin.html-e "Sale offer" button (rekomended).
+   Admin panel kaj na korle (rules update hoyni) niche DEFAULT_CONFIG bodlao.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var CACHE_KEY = 'swoosh_sale_v1';
+  var PROJECT_ID = 'swoosh-database';
+  var API_KEY = 'AIzaSyDWBiKKfOQHAhYW5DGVeC3e58IaI3Ltm9E';   // public web key (already shop.html-e ache)
+
+  var LABELS = {
+    sneakers: 'Sneakers', slides: 'Slides', formal_shirts_pants: 'Formal Shirts & Pants',
+    joggers_trousers: 'Joggers & Trousers', dropshoulder_tshirts: 'Dropshoulder T-Shirts',
+    jackets_hoodies: 'Jackets & Hoodies', watches: 'Watches', heels_sandals: 'Heels & Sandals',
+    tops: 'Tops', gowns: 'Gowns', hoodies_sweaters: 'Hoodies & Sweaters', shawl: 'Shawls',
+    jewellery: 'Jewellery', bags: 'Bags & Accessories', sunglasses: 'Sunglasses',
+    fragrance: 'Fragrance', umbrellas: 'Umbrellas'
+  };
+
+  /* Admin-e kono sale save kora na thakle ei offer-i cholbe.
+     Men + Women shob sneakers 30%, Jackets/Hoodies/Sweaters/Shawl 20%. */
+  var DEFAULT_CONFIG = {
+    active: true,
+    title: 'Winter Sale',
+    bannerText: '',
+    discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 20 }
+  };
+
+  /* ---------------- config ---------------- */
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function clampPct(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n < 1) return 0;
+    return n > 90 ? 90 : n;
+  }
+
+  function normalize(raw) {
+    var src = raw && typeof raw === 'object' ? raw : DEFAULT_CONFIG;
+    var srcD = src.discounts && typeof src.discounts === 'object' ? src.discounts : {};
+    var d = {};
+    Object.keys(srcD).forEach(function (k) {
+      var p = clampPct(srcD[k]);
+      if (p) d[k] = p;
+    });
+    return {
+      active: src.active !== false,
+      title: String(src.title == null ? '' : src.title).trim().slice(0, 40),
+      bannerText: String(src.bannerText == null ? '' : src.bannerText).trim().slice(0, 240),
+      discounts: d
+    };
+  }
+
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  var current = normalize(readCache());
+  var listeners = [];
+
+  function isLive(cfg) {
+    cfg = cfg || current;
+    return !!cfg.active && Object.keys(cfg.discounts).length > 0;
+  }
+
+  function buildBanner(cfg) {
+    cfg = cfg || current;
+    if (cfg.bannerText) return cfg.bannerText;
+    var order = Object.keys(LABELS);
+    function idx(t) { var i = order.indexOf(t); return i < 0 ? 999 : i; }
+    var groups = {};
+    Object.keys(cfg.discounts).sort(function (a, b) { return idx(a) - idx(b); }).forEach(function (t) {
+      var p = cfg.discounts[t];
+      (groups[p] = groups[p] || []).push(LABELS[t] || t);
+    });
+    var parts = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; }).map(function (p) {
+      return 'Flat ' + p + '% OFF on ' + groups[p].join(', ');
+    });
+    var out = parts.join('  ·  ');
+    if (cfg.title) out = cfg.title + '  ·  ' + out;
+    return out.toUpperCase();
+  }
+
+  /* ---------------- price maths ---------------- */
+  function parse(str) {
+    var m = String(str == null ? '' : str).replace(/,/g, '').match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  /* original price-er lekhar style (jemon "৳ 14,500") ThikThak rekhe shudhu songkhya-ta bodle dey */
+  function format(orig, num) {
+    var s = String(orig == null ? '' : orig);
+    var n = Number(num).toLocaleString('en-US');
+    return /\d/.test(s) ? s.replace(/\d[\d,]*(\.\d+)?/, n) : '৳ ' + n;
+  }
+
+  function percentFor(p) {
+    if (!p || !isLive()) return 0;
+    return hasOwn(current.discounts, p.type) ? current.discounts[p.type] : 0;
+  }
+
+  function priceInfo(p) {
+    var orig = p && p.price != null ? String(p.price) : '';
+    var n = parse(orig);
+    var pct = percentFor(p);
+    if (!pct || n === null || n <= 0) {
+      return { pct: 0, now: orig, was: null, nowNum: n, wasNum: n };
+    }
+    var nowNum = Math.round(n * (100 - pct) / 100);
+    return { pct: pct, now: format(orig, nowNum), was: orig, nowNum: nowNum, wasNum: n };
+  }
+
+  /* ---------------- apply / subscribe ---------------- */
+  function apply(raw) {
+    var before = JSON.stringify(current);
+    var next = normalize(raw);                 // raw == null  ->  DEFAULT_CONFIG
+    current = next;
+    try {
+      if (raw) localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+      else localStorage.removeItem(CACHE_KEY);
+    } catch (e) { /* ignore */ }
+    var changed = JSON.stringify(next) !== before;
+    if (changed) {
+      renderTicker();
+      listeners.slice().forEach(function (fn) { try { fn(current); } catch (e) { /* ignore */ } });
+    }
+    return changed;
+  }
+
+  function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
+
+  /* ---------------- Firestore (SDK chhara, halka REST) -- index.html-e use hoy ---------------- */
+  function fieldVal(f) {
+    if (!f) return undefined;
+    if ('booleanValue' in f) return f.booleanValue;
+    if ('stringValue' in f) return f.stringValue;
+    if ('integerValue' in f) return Number(f.integerValue);
+    if ('doubleValue' in f) return f.doubleValue;
+    if ('mapValue' in f) {
+      var o = {}, fs = (f.mapValue && f.mapValue.fields) || {};
+      Object.keys(fs).forEach(function (k) { o[k] = fieldVal(fs[k]); });
+      return o;
+    }
+    return undefined;
+  }
+
+  function fetchRemote() {
+    if (typeof fetch !== 'function') return Promise.resolve();
+    var url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID +
+      '/databases/(default)/documents/settings/sale?key=' + API_KEY;
+    return fetch(url).then(function (r) {
+      if (r.status === 404) { apply(null); return; }   // admin ekhono kichu save kore ni -> default offer
+      if (!r.ok) return;                               // rules/network somossha -> cache ba default-i thakbe
+      return r.json().then(function (j) {
+        apply(fieldVal({ mapValue: { fields: j.fields || {} } }));
+      });
+    }).catch(function () { /* ignore */ });
+  }
+
+  /* ---------------- styles (ticker + sale price) ---------------- */
+  var css = [
+    '.announce.is-sale{padding:0;overflow:hidden;text-align:left;letter-spacing:normal}',
+    '.ticker{overflow:hidden;white-space:nowrap;padding:9px 0;line-height:1.25}',
+    '.ticker-track{display:flex;width:max-content;animation:swooshTicker 36s linear infinite;will-change:transform}',
+    '@media (hover:hover){.ticker:hover .ticker-track{animation-play-state:paused}}',
+    '.ticker-group{display:flex;flex:none}',
+    '.ticker-item{display:inline-flex;align-items:center;flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}',
+    '.ticker-item::after{content:"";flex:none;width:5px;height:5px;margin:0 26px;background:currentColor;opacity:.55;transform:rotate(45deg)}',
+    '.tk-hl{color:#FFD166;font-weight:700}',
+    '@keyframes swooshTicker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}',
+    '@media (max-width:600px){.ticker{padding:8px 0}.ticker-item{font-size:10px;letter-spacing:.1em}.ticker-item::after{margin:0 20px}}',
+    '@media (prefers-reduced-motion:reduce){',
+    '.ticker{white-space:normal;text-align:center;padding:9px 12px}',
+    '.ticker-track{animation:none!important;width:auto;justify-content:center}',
+    '.ticker-group{justify-content:center}.ticker-group+.ticker-group{display:none}',
+    '.ticker-item:not(:first-child){display:none}.ticker-item::after{display:none}}',
+
+    '.price-now{color:#C8102E;font-weight:700}',
+    '.price-was{margin-left:7px;color:#8A8A8E;font-weight:400;font-size:.86em;text-decoration:line-through}',
+    '.price-off{margin-left:7px;color:#C8102E;font-size:.78em;font-weight:700;letter-spacing:.04em}',
+    '.tag-sale{position:absolute;left:10px;top:38px;z-index:3;background:#C8102E;color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:5px 9px;text-transform:uppercase;line-height:1.2}',
+    '.dt-chip.sale{background:#C8102E;border-color:#C8102E;color:#fff}',
+    '.cart-was{margin-left:5px;text-decoration:line-through}',
+    '.cart-now{color:#C8102E;font-weight:600}',
+    '.cart-save{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:#1a7f3c;margin-bottom:8px}'
+  ].join('\n');
+
+  var styleEl = document.createElement('style');
+  styleEl.id = 'swoosh-sale-css';
+  styleEl.textContent = css;
+  (document.head || document.documentElement).appendChild(styleEl);
+
+  /* ---------------- moving banner ---------------- */
+  var announceEl = null, staticHTML = '', tickerText = '', lastW = 0;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function itemHtml(text) {
+    // inner <span> dorkar: flex item-er bhitore alada <b> thakle ager/porer space hariye jay
+    return '<span class="ticker-item"><span>' +
+      esc(text).replace(/(\d{1,2}%\s*OFF)/gi, '<b class="tk-hl">$1</b>') + '</span></span>';
+  }
+
+  function layoutTicker() {
+    if (!announceEl) return;
+    var track = announceEl.querySelector('.ticker-track');
+    if (!track) return;
+    var groups = track.querySelectorAll('.ticker-group');
+    if (groups.length < 2) return;
+    var one = itemHtml(tickerText);
+    groups[0].innerHTML = one;
+    var w = groups[0].firstChild.getBoundingClientRect().width || 320;
+    var need = Math.max(2, Math.ceil((window.innerWidth * 1.25) / w));
+    var html = '';
+    for (var i = 0; i < need; i++) html += one;
+    groups[0].innerHTML = html;
+    groups[1].innerHTML = html;
+    var gw = groups[0].getBoundingClientRect().width || (w * need);
+    track.style.animationDuration = Math.max(14, gw / 60) + 's';   // ~60px per second
+    lastW = window.innerWidth;
+  }
+
+  function renderTicker() {
+    if (!announceEl) return;
+    if (isLive()) {
+      tickerText = buildBanner();
+      announceEl.classList.add('is-sale');
+      announceEl.innerHTML =
+        '<div class="ticker" role="marquee" aria-label="' + esc(tickerText) + '">' +
+        '<div class="ticker-track"><div class="ticker-group"></div><div class="ticker-group" aria-hidden="true"></div></div></div>';
+      layoutTicker();
+    } else {
+      announceEl.classList.remove('is-sale');
+      announceEl.innerHTML = staticHTML;
+    }
+  }
+
+  function initTicker() {
+    announceEl = document.querySelector('.announce');
+    if (!announceEl) return;
+    staticHTML = announceEl.innerHTML;
+    renderTicker();
+  }
+
+  if (document.querySelector('.announce')) initTicker();
+  else document.addEventListener('DOMContentLoaded', initTicker);
+
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (window.innerWidth !== lastW) layoutTicker(); }, 200);
+  });
+  window.addEventListener('load', layoutTicker);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTicker);
+
+  /* ---------------- public API ---------------- */
+  window.SwooshSale = {
+    get: function () { return JSON.parse(JSON.stringify(current)); },
+    apply: apply,
+    onChange: onChange,
+    isLive: isLive,
+    percentFor: percentFor,
+    priceInfo: priceInfo,
+    parse: parse,
+    format: format,
+    buildBanner: buildBanner,
+    fetchRemote: fetchRemote,
+    labels: LABELS,
+    DEFAULT: DEFAULT_CONFIG
+  };
+})();
