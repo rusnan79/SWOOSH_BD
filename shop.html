@@ -7,23 +7,8 @@
 <title>SWOOSH — Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://res.cloudinary.com">
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<!-- Font CSS render block kore na (swap hoye ashe) -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600;700&display=swap"></noscript>
-<script src="sale.js" defer></script>
-<script>
-/* Hero chobi JS-er opekkhay na thheke ekdom download shuru kore */
-(function(){var q=new URLSearchParams(location.search),g=q.get('gender'),t=q.get('type');
-var f=g==='men'?'men.jpg':g==='women'?'women.jpg':t==='sunglasses'?'sunglass.jpg':t==='umbrellas'?'umbrella.jpg':'';
-if(f){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;l.setAttribute('fetchpriority','high');document.head.appendChild(l);}})();
-</script>
-<!-- Menu / category link-e hover/touch korle page age thekei ready (Chrome) -->
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/shop.html*"},"eagerness":"moderate"}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@view-transition{ navigation:auto; }
-::view-transition-old(root),::view-transition-new(root){ animation-duration:.22s; }
 :root {
   --bg:      #FCFCFA;
   --ink:     #0A0A0A;
@@ -35,10 +20,9 @@ if(f){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f
   --r: 2px;
   --t1: .15s; --t2: .3s;
   --eo: cubic-bezier(0,0,.2,1);
-  --ease: cubic-bezier(.22,1,.36,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html{-webkit-text-size-adjust:100%;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
 body{ font-family:'Outfit',sans-serif; background:var(--bg); color:var(--ink); min-height:100dvh; overflow-x:hidden;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
 a{color:inherit;} button{font-family:inherit;}
@@ -94,7 +78,7 @@ header{ display:flex; align-items:center; gap:18px; padding:20px 24px; border-bo
 .menu-overlay.open{ opacity:1; visibility:visible; }
 .menu-panel{ position:fixed; top:0; left:0; height:100dvh; width:min(300px,84vw); background:var(--white);
   z-index:1950; box-shadow:14px 0 50px rgba(0,0,0,.12); display:flex; flex-direction:column;
-  transform:translateX(-100%); transition:transform .4s var(--ease); }
+  transform:translateX(-100%); transition:transform var(--t2) var(--eo); }
 .menu-panel.open{ transform:none; }
 .menu-head{ padding:22px; border-bottom:1px solid var(--line); display:flex; align-items:center;
   justify-content:space-between; flex-shrink:0; }
@@ -127,18 +111,11 @@ header{ display:flex; align-items:center; gap:18px; padding:20px 24px; border-bo
 .search-box{ position:relative; }
 .search-box svg{ position:absolute; left:16px; top:50%; transform:translateY(-50%);
   width:15px; height:15px; opacity:.4; pointer-events:none; }
-#searchInput{ width:100%; padding:14px 46px 14px 42px; border:1px solid var(--line);
+#searchInput{ width:100%; padding:14px 16px 14px 42px; border:1px solid var(--line);
   border-radius:var(--r); background:var(--white); font-size:16px; letter-spacing:.03em;
-  color:var(--ink); outline:none; -webkit-appearance:none; appearance:none;
-  transition:border-color var(--t1), box-shadow .2s var(--ease); }
-#searchInput::-webkit-search-cancel-button,#searchInput::-webkit-search-decoration{ -webkit-appearance:none; appearance:none; display:none; }
+  color:var(--ink); outline:none; transition:border-color var(--t1); }
 #searchInput::placeholder{ color:var(--ink-45); text-transform:uppercase; letter-spacing:.06em; }
-#searchInput:focus{ border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,10,10,.06); }
-.search-clear{ position:absolute; right:8px; top:50%; width:30px; height:30px; margin-top:-15px; border:none;
-  border-radius:50%; background:var(--surface); color:var(--ink-70); font-size:18px; line-height:1; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; transition:background var(--t1), transform .15s var(--ease); }
-.search-clear:hover{ background:var(--line); }
-.search-clear:active{ transform:scale(.88); }
+#searchInput:focus{ border-color:var(--ink); }
 
 /* ---------- CATEGORY PICTURE GRID ---------- */
 .cat-section{ max-width:1400px; margin:0 auto; padding:36px 20px 6px; }
@@ -166,32 +143,15 @@ main{ max-width:1400px; margin:0 auto; padding:0 20px 100px; }
   font-size:clamp(1.8rem,5vw,2.8rem); }
 .sec-controls{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .sec-count{ font-size:11px; letter-spacing:.1em; color:var(--ink-45); white-space:nowrap; }
-/* Custom sort dropdown (native select-er jaygay) */
 .sort-wrap{ position:relative; }
-.sort-btn{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--white);
-  color:var(--ink); font-family:inherit; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
-  padding:9px 13px; border-radius:999px; cursor:pointer; -webkit-user-select:none; user-select:none;
-  transition:border-color var(--t1), box-shadow .2s var(--ease), transform .12s var(--ease); }
-.sort-btn:hover{ border-color:var(--ink-45); }
-.sort-btn:active{ transform:scale(.97); }
-.sort-wrap.open .sort-btn{ border-color:var(--ink); }
-.sort-btn:focus-visible{ outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,10,10,.08); }
-.sort-ico{ width:14px; height:14px; flex:none; opacity:.7; }
-.sort-chev{ width:11px; height:11px; flex:none; opacity:.6; transition:transform .28s var(--ease); }
-.sort-wrap.open .sort-chev{ transform:rotate(180deg); }
-.sort-menu{ position:absolute; right:0; top:calc(100% + 8px); z-index:300; min-width:218px; margin:0; padding:6px; list-style:none;
-  background:var(--white); border:1px solid var(--line); border-radius:14px;
-  box-shadow:0 18px 48px rgba(10,10,10,.14), 0 2px 8px rgba(10,10,10,.05);
-  transform-origin:100% 0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-6px) scale(.97);
-  transition:opacity .16s ease, transform .24s var(--ease), visibility 0s linear .24s; }
-.sort-wrap.open .sort-menu{ opacity:1; visibility:visible; pointer-events:auto; transform:none; transition-delay:0s; }
-.sort-menu li{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 12px; border-radius:9px;
-  font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-70); cursor:pointer;
-  outline:none; transition:background .12s, color .12s; }
-.sort-menu li:hover,.sort-menu li:focus-visible{ background:var(--surface); color:var(--ink); }
-.sort-menu li[aria-selected="true"]{ color:var(--ink); font-weight:700; }
-.sort-check{ width:13px; height:13px; flex:none; opacity:0; transform:scale(.6); transition:opacity .15s, transform .22s var(--ease); }
-.sort-menu li[aria-selected="true"] .sort-check{ opacity:1; transform:none; }
+.sort-wrap::after{ content:''; position:absolute; right:11px; top:50%; width:6px; height:6px;
+  border-right:1.5px solid var(--ink-70); border-bottom:1.5px solid var(--ink-70);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+#sortSelect{ appearance:none; -webkit-appearance:none; -moz-appearance:none; border:1px solid var(--line);
+  background:var(--white); color:var(--ink-70); font-size:10.5px; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; padding:9px 28px 9px 13px; border-radius:var(--r); cursor:pointer; outline:none;
+  transition:border-color var(--t1); }
+#sortSelect:focus{ border-color:var(--ink); }
 
 .demo-note{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
   padding:12px 16px; font-size:11.5px; color:var(--ink-70); margin-bottom:22px; line-height:1.5; }
@@ -202,29 +162,15 @@ main{ max-width:1400px; margin:0 auto; padding:0 20px 100px; }
 @media (min-width:720px){ .grid{ grid-template-columns:repeat(3,1fr); } }
 @media (min-width:1100px){ .grid{ grid-template-columns:repeat(4,1fr); } }
 
-/* content-visibility: screen-er baire-r card gulo browser render-i kore na -> scroll ar search onek halka */
-.card{ display:flex; flex-direction:column; content-visibility:auto; contain-intrinsic-size:auto 420px; }
-
-/* Loading skeleton */
-.sk-card{ display:flex; flex-direction:column; gap:10px; }
-.sk-img,.sk-line{ position:relative; overflow:hidden; background:var(--surface); }
-.sk-img{ aspect-ratio:4/5; }
-.sk-line{ height:11px; border-radius:2px; }
-.sk-line.w1{ width:34%; } .sk-line.w2{ width:80%; } .sk-line.w3{ width:46%; height:13px; }
-.sk-img::after,.sk-line::after{ content:''; position:absolute; inset:0; transform:translateX(-100%);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent); animation:skSlide 1.2s ease-in-out infinite; }
-@keyframes skSlide{ to{ transform:translateX(100%); } }
-.empty-btn{ margin-top:18px; padding:11px 22px; background:var(--ink); color:var(--white); border:1px solid var(--ink); cursor:pointer;
-  font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; transition:background var(--t1), color var(--t1), transform .12s var(--ease); }
-.empty-btn:hover{ background:var(--white); color:var(--ink); }
-.empty-btn:active{ transform:scale(.97); }
-.sec-head{ scroll-margin-top:96px; }
+.card{ display:flex; flex-direction:column; opacity:0; transform:translateY(16px);
+  transition:opacity .5s var(--eo), transform .5s var(--eo); }
+.card.vis{ opacity:1; transform:none; }
 
 .c-img{ position:relative; aspect-ratio:4/5; overflow:hidden; cursor:pointer; background:var(--surface); touch-action:pan-y; }
 .main-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
   opacity:0; transition:opacity .35s var(--eo), transform .6s var(--eo); }
 .main-img.on{ opacity:1; }
-@media (hover:hover){ .c-img:hover .main-img.on{ transform:scale(1.045); } }
+.c-img:hover .main-img.on{ transform:scale(1.045); }
 
 .tag{ position:absolute; top:10px; left:10px; z-index:3; background:var(--ink); color:var(--white);
   font-size:9.5px; font-weight:700; letter-spacing:.08em; padding:5px 10px; text-transform:uppercase; }
@@ -315,7 +261,7 @@ footer{ text-align:center; padding:44px 20px 32px; border-top:1px solid var(--li
 .cart-overlay.open{ opacity:1; visibility:visible; }
 .cart-panel{ position:fixed; top:0; right:0; height:100dvh; width:min(400px,92vw); background:var(--white);
   z-index:1950; box-shadow:-14px 0 50px rgba(0,0,0,.12); display:flex; flex-direction:column;
-  transform:translateX(100%); transition:transform .4s var(--ease); }
+  transform:translateX(100%); transition:transform var(--t2) var(--eo); }
 .cart-panel.open{ transform:none; }
 .cart-head{ padding:22px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
 .cart-head h3{ font-family:'Cormorant',serif; font-style:italic; font-size:1.4rem; }
@@ -375,13 +321,14 @@ footer{ text-align:center; padding:44px 20px 32px; border-top:1px solid var(--li
 
 /* ---------- PRODUCT DETAILS SHEET ---------- */
 html.dt-lock{ overflow:hidden; }
-.dt-overlay{ position:fixed; inset:0; z-index:1800; background:rgba(10,10,10,.5);
+.dt-overlay{ position:fixed; inset:0; z-index:1800; background:rgba(10,10,10,.45);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
   opacity:0; visibility:hidden; transition:opacity var(--t2), visibility var(--t2); }
 .dt-overlay.open{ opacity:1; visibility:visible; }
 .dt-sheet{ position:fixed; z-index:1850; left:0; right:0; bottom:0; max-height:92dvh; background:var(--white);
   border-radius:18px 18px 0 0; display:flex; flex-direction:column; overflow:hidden;
   box-shadow:0 -24px 70px rgba(0,0,0,.2);
-  transform:translateY(104%); visibility:hidden; transition:transform .5s var(--ease), visibility .5s; }
+  transform:translateY(104%); visibility:hidden; transition:transform .45s var(--eo), visibility .45s; }
 .dt-sheet.open{ transform:none; visibility:visible; }
 .dt-close{ position:absolute; top:12px; right:12px; z-index:6; width:38px; height:38px; border-radius:50%;
   border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:22px; line-height:1;
@@ -431,7 +378,7 @@ html.dt-lock{ overflow:hidden; }
   .dt-sheet{ left:50%; right:auto; top:50%; bottom:auto; width:min(940px,92vw); height:min(660px,88dvh); max-height:none;
     border-radius:4px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
     transform:translate(-50%,-46%); opacity:0; box-shadow:0 40px 110px rgba(0,0,0,.3);
-    transition:transform .5s var(--ease), opacity .3s var(--eo), visibility .5s; }
+    transition:transform .45s var(--eo), opacity .3s var(--eo), visibility .45s; }
   .dt-sheet.open{ transform:translate(-50%,-50%); opacity:1; }
   .dt-body{ display:contents; }
   .dt-media{ grid-column:1; grid-row:1 / span 2; display:flex; flex-direction:column; min-height:0; background:var(--surface); }
@@ -476,10 +423,9 @@ html.dt-lock{ overflow:hidden; }
 </div>
 
 <div class="search-wrap">
-  <div class="search-box" role="search">
+  <div class="search-box">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="search" id="searchInput" placeholder="Search brands &amp; items (e.g. Dior, Nike)" aria-label="Search products" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search">
-    <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>&times;</button>
+    <input type="text" id="searchInput" placeholder="Search brands &amp; items (e.g. Dior, Nike)">
   </div>
 </div>
 
@@ -496,30 +442,18 @@ html.dt-lock{ overflow:hidden; }
     <h2 class="sec-title" id="secTitle">Editorial</h2>
     <div class="sec-controls">
       <span class="sec-count" id="secCount"></span>
-      <div class="sort-wrap" id="sortWrap">
-        <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu">
-          <svg class="sort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
-          <span id="sortLabel">Featured</span>
-          <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="Sort products">
-          <li role="option" tabindex="-1" data-value="featured" aria-selected="true"><span>Featured</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
-          <li role="option" tabindex="-1" data-value="price-asc" aria-selected="false"><span>Price: Low to High</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
-          <li role="option" tabindex="-1" data-value="price-desc" aria-selected="false"><span>Price: High to Low</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
-        </ul>
+      <div class="sort-wrap">
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
       </div>
     </div>
   </div>
   <div id="demoNote" class="demo-note" hidden></div>
-  <div class="grid" id="grid" aria-busy="true">
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
-    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+  <div class="grid" id="grid">
+    <div class="loading"><div class="spinner"></div><span>Loading…</span></div>
   </div>
 </main>
 
@@ -596,6 +530,7 @@ html.dt-lock{ overflow:hidden; }
   </div>
 </aside>
 
+<script src="sale.js"></script>
 <script type="module">
 'use strict';
 
@@ -671,11 +606,7 @@ const secCount = document.getElementById('secCount');
 const demoNote = document.getElementById('demoNote');
 const catGrid = document.getElementById('catGrid');
 const searchInput = document.getElementById('searchInput');
-const searchClear = document.getElementById('searchClear');
-const sortWrap = document.getElementById('sortWrap');
-const sortBtn = document.getElementById('sortBtn');
-const sortMenu = document.getElementById('sortMenu');
-const sortLabel = document.getElementById('sortLabel');
+const sortSelect = document.getElementById('sortSelect');
 const bagBtn = document.getElementById('bagBtn');
 const bagBadge = document.getElementById('bagBadge');
 const menuBtn = document.getElementById('menuBtn');
