@@ -4,11 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>SWOOSH | Premium Imports</title>
+<title>SWOOSH | Premium Authentic Imports</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Font CSS render block kore na (swap hoye ashe) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600&display=swap"></noscript>
+<script src="sale.js" defer></script>
+<!-- Shop button-e hover/touch korle page age thekei ready hoye thake (Chrome) -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/shop.html*"},"eagerness":"moderate"}]}</script>
 <style>
+@view-transition{ navigation:auto; }
+::view-transition-old(root),::view-transition-new(root){ animation-duration:.22s; }
 :root{
   --bg:#FCFCFA; --ink:#0A0A0A; --ink-70:#46464A; --ink-45:#8A8A8E;
   --line:#E7E7E3; --surface:#F1F1EE; --white:#FFFFFF;
@@ -17,7 +24,6 @@
   --eo:cubic-bezier(0.16, 1, 0.3, 1); 
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html{scroll-behavior:smooth;}
 body{
   font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);
   min-height:100dvh;overflow-x:hidden;
@@ -34,35 +40,36 @@ a{color:inherit;} button{font-family:inherit;}
   text-align:center; padding:20px 24px 44px; }
 
 /* Animation gulo GPU acceleration er jonno optimize kora hoyeche */
-.hero-logo, .hero-eyebrow, .hero-brand, .hero-tag, .hero-ctas {
-  opacity:0; will-change: transform, opacity;
-}
+/* Hero animation chhoto + druto (age .8s chhilo); will-change shorano -- shudhu opacity/transform animate hoy */
 .hero-logo{ display:block; width:clamp(104px,26vw,150px); height:auto; margin-bottom:10px;
-  filter:drop-shadow(0 8px 12px rgba(0,0,0,.22)); animation:fadeUp .8s var(--eo) .05s forwards; }
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.22)); animation:fadeUp .5s var(--eo) both; }
 .hero-eyebrow{ font-size:10.5px; letter-spacing:.28em; color:var(--ink-45); text-transform:uppercase;
-  margin-bottom:22px; animation:fadeUp .8s var(--eo) forwards; }
+  margin-bottom:22px; animation:fadeUp .5s var(--eo) both; }
 .hero-brand{ font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,13vw,6.2rem);
-  letter-spacing:.04em; line-height:.95; animation:fadeUp .8s var(--eo) .1s forwards; }
+  letter-spacing:.04em; line-height:.95; animation:fadeUp .5s var(--eo) .04s both; }
 .hero-tag{ font-family:'Cormorant',serif; font-style:italic; font-weight:600;
   font-size:clamp(1.02rem,2.4vw,1.3rem); color:var(--ink-70); margin-top:16px; max-width:560px;
-  line-height:1.5; animation:fadeUp .8s var(--eo) .2s forwards; }
+  line-height:1.5; animation:fadeUp .5s var(--eo) .08s both; }
 .hero-ctas{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; justify-content:center;
-  animation:fadeUp .8s var(--eo) .3s forwards; }
+  animation:fadeUp .5s var(--eo) .12s both; }
 
-@keyframes fadeUp{ 
-  /* translate3d use kora hoyeche 144hz smoothness er jonno */
-  from{opacity:0;transform:translate3d(0, 20px, 0);} 
-  to{opacity:1;transform:translate3d(0, 0, 0);} 
+@keyframes fadeUp{
+  from{opacity:0;transform:translate3d(0, 14px, 0);}
+  to{opacity:1;transform:translate3d(0, 0, 0);}
 }
+@media (prefers-reduced-motion:reduce){ .hero-logo,.hero-eyebrow,.hero-brand,.hero-tag,.hero-ctas{ animation:none; } }
 
-/* Modified Buttons with smooth transitions & hardware acceleration */
+/* Buttons: shudhu dorkari property transition kore ("all" noy) */
 .btn-primary,.btn-ghost{ padding:15px 30px; text-decoration:none; font-size:11.5px; font-weight:600;
-  letter-spacing:.12em; text-transform:uppercase; transition:all 0.4s var(--eo); display:inline-block;
-  will-change: transform, box-shadow, background-color, color; transform: translateZ(0); }
+  letter-spacing:.12em; text-transform:uppercase; display:inline-block;
+  transition:background-color .25s var(--eo), color .25s var(--eo), transform .25s var(--eo), box-shadow .25s var(--eo); }
 .btn-primary{ background:var(--ink); color:var(--white); border:1px solid var(--ink); }
-.btn-primary:hover{ background:var(--white); color:var(--ink); transform:translate3d(0, -3px, 0); box-shadow:0 8px 20px rgba(0,0,0,0.12); }
 .btn-ghost{ border:1px solid var(--ink); color:var(--ink); }
-.btn-ghost:hover{ background:var(--ink); color:var(--white); transform:translate3d(0, -3px, 0); box-shadow:0 8px 20px rgba(0,0,0,0.12); }
+.btn-primary:active,.btn-ghost:active{ transform:scale(.97); }
+@media (hover:hover){
+  .btn-primary:hover{ background:var(--white); color:var(--ink); transform:translate3d(0, -3px, 0); box-shadow:0 8px 20px rgba(0,0,0,0.12); }
+  .btn-ghost:hover{ background:var(--ink); color:var(--white); transform:translate3d(0, -3px, 0); box-shadow:0 8px 20px rgba(0,0,0,0.12); }
+}
 
 /* ---------- CATEGORY GRID ---------- */
 .cat-section{ max-width:1200px; margin:0 auto; padding:20px 20px 60px; }
@@ -72,23 +79,23 @@ a{color:inherit;} button{font-family:inherit;}
 @media (min-width:720px){ .cat-grid{ grid-template-columns:repeat(4,1fr); } }
 
 .cat-tile{ position:relative; display:block; text-decoration:none; aspect-ratio:3/4;
-  overflow:hidden; border-radius:4px; background:var(--surface); transform: translateZ(0); }
-.cat-tile img{ width:100%; height:100%; object-fit:cover; display:block; 
-  will-change: transform; transform: translateZ(0); transition:transform .7s var(--eo); }
-.cat-tile:hover img{ transform:scale(1.06) translateZ(0); }
+  overflow:hidden; border-radius:4px; background:var(--surface); }
+.cat-tile img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .7s var(--eo); }
+@media (hover:hover){ .cat-tile:hover img{ transform:scale(1.06); } }
+.cat-tile:active img{ transform:scale(1.03); }
 .cat-tile::after{ content:''; position:absolute; inset:0;
   background:linear-gradient(180deg, rgba(10,10,10,0) 45%, rgba(10,10,10,.55) 100%); pointer-events:none; }
 .cat-tile-label{ position:absolute; left:0; right:0; bottom:16px; z-index:1; text-align:center;
   color:#fff; font-family:'Cormorant',serif; font-style:italic; font-weight:600;
-  font-size:clamp(1.05rem,2.6vw,1.3rem); text-shadow:0 2px 10px rgba(0,0,0,.3); 
-  will-change: transform; transition: transform .5s var(--eo); transform: translateZ(0); }
-.cat-tile:hover .cat-tile-label { transform: translate3d(0, -3px, 0); } /* Smooth text lift */
+  font-size:clamp(1.05rem,2.6vw,1.3rem); text-shadow:0 2px 10px rgba(0,0,0,.3);
+  transition: transform .5s var(--eo); }
+@media (hover:hover){ .cat-tile:hover .cat-tile-label { transform: translate3d(0, -3px, 0); } } /* Smooth text lift */
 
 footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); }
 .f-social{ display:flex; justify-content:center; gap:22px; margin-bottom:14px; }
 .f-social a{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
-  color:var(--ink-70); padding-bottom:3px; border-bottom:1px solid transparent; transition:all .3s var(--eo); 
-  will-change: transform; transform: translateZ(0); }
+  color:var(--ink-70); padding-bottom:3px; border-bottom:1px solid transparent;
+  transition:border-color .3s var(--eo), color .3s var(--eo), transform .3s var(--eo); }
 .f-social a:hover{ border-color:var(--ink); color:var(--ink); transform:translate3d(0, -1px, 0); }
 .f-copy{ font-size:10px; letter-spacing:.08em; color:var(--ink-45); }
 @media (max-width:600px){
@@ -114,12 +121,12 @@ footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); 
 </head>
 <body>
 
-<div class="announce">PREMIUM IMPORTED SNEAKERS, APPAREL &amp; FRAGRANCES</div>
+<div class="announce">PREMIUM AUTHENTIC SNEAKERS, APPAREL &amp; FRAGRANCES</div>
 
 <div class="hero">
   <div class="hero-main">
     <div class="hero-eyebrow">Imported · Authenticated · Nationwide Delivery</div>
-    <img src="logo-black.png" alt="SWOOSH logo" class="hero-logo">
+    <img src="logo-black.png" alt="SWOOSH logo" class="hero-logo" fetchpriority="high" decoding="async">
     <h1 class="hero-brand">SWOOSH</h1>
     <p class="hero-tag">Nike, Adidas, Gucci, Louis Vuitton, Dior, Chanel, Asics &amp; Balenciaga — sourced abroad, delivered across Bangladesh and to students overseas.</p>
     <div class="hero-ctas">
@@ -133,10 +140,10 @@ footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); 
 <section class="cat-section">
   <h2 class="cat-eyebrow">Shop by Category</h2>
   <div class="cat-grid" id="catGrid">
-    <a class="cat-tile" href="shop.html?gender=men"><img id="tileMen" src="" alt="Men"><span class="cat-tile-label">Men</span></a>
-    <a class="cat-tile" href="shop.html?gender=women"><img id="tileWomen" src="" alt="Women"><span class="cat-tile-label">Women</span></a>
-    <a class="cat-tile" href="shop.html?type=sunglasses"><img id="tileSunglasses" src="" alt="Sunglasses"><span class="cat-tile-label">Sunglasses</span></a>
-    <a class="cat-tile" href="shop.html?type=umbrellas"><img id="tileUmbrellas" src="" alt="Umbrellas"><span class="cat-tile-label">Umbrellas</span></a>
+    <a class="cat-tile" href="shop.html?gender=men"><img id="tileMen" src="photos/men.jpg" alt="Men" loading="lazy" decoding="async"><span class="cat-tile-label">Men</span></a>
+    <a class="cat-tile" href="shop.html?gender=women"><img id="tileWomen" src="photos/women.jpg" alt="Women" loading="lazy" decoding="async"><span class="cat-tile-label">Women</span></a>
+    <a class="cat-tile" href="shop.html?type=sunglasses"><img id="tileSunglasses" src="photos/sunglass.jpg" alt="Sunglasses" loading="lazy" decoding="async"><span class="cat-tile-label">Sunglasses</span></a>
+    <a class="cat-tile" href="shop.html?type=umbrellas"><img id="tileUmbrellas" src="photos/umbrella.jpg" alt="Umbrellas" loading="lazy" decoding="async"><span class="cat-tile-label">Umbrellas</span></a>
   </div>
 </section>
 
@@ -149,7 +156,6 @@ footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); 
   <p class="f-copy">&copy; 2026 SWOOSH — All Rights Reserved</p>
 </footer>
 
-<script src="sale.js"></script>
 <script type="module">
 'use strict';
 
@@ -161,21 +167,18 @@ function svgPlaceholder(label, tone){
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 
-// Niche apnar nijossho chobir link gulo bosiye din
-const FIXED_IMAGES = {
-  men: 'men.jpg',
-  women: 'women.jpg',
-  sunglasses: 'sunglass.jpg',
-  umbrellas: 'umbrella.jpg'
-};
-
-// Chobi thakle chobi dekhabe, na thakle ager moto color block dekhabe
-document.getElementById('tileMen').src = FIXED_IMAGES.men || svgPlaceholder('Men', '#EDEDE8');
-document.getElementById('tileWomen').src = FIXED_IMAGES.women || svgPlaceholder('Women', '#EFECE6');
-document.getElementById('tileSunglasses').src = FIXED_IMAGES.sunglasses || svgPlaceholder('Sunglasses', '#E9E6E0');
-document.getElementById('tileUmbrellas').src = FIXED_IMAGES.umbrellas || svgPlaceholder('Umbrellas', '#E8E5DF');
-
-// Note: index page-e ekhon fixed chobi thakay Firebase theke auto-fetch korar code ti bad deya hoyeche.
+// Chobir link ekhon HTML-ei (JS-er opekkha na kore ekdom load hoy). Chobi na pele ager moto color block dekhabe.
+function guardImg(id, label, tone){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const fix = () => { el.src = svgPlaceholder(label, tone); };
+  el.addEventListener('error', fix, { once: true });
+  if (el.complete && el.naturalWidth === 0 && el.getAttribute('src')) fix();
+}
+guardImg('tileMen', 'Men', '#EDEDE8');
+guardImg('tileWomen', 'Women', '#EFECE6');
+guardImg('tileSunglasses', 'Sunglasses', '#E9E6E0');
+guardImg('tileUmbrellas', 'Umbrellas', '#E8E5DF');
 </script>
 
 </body>
