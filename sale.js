@@ -27,6 +27,9 @@
     active: true,
     title: 'Winter Sale',
     bannerText: '',
+    allActive: false,          // true hole SHOB product-e allPercent % discount
+    allPercent: 0,
+    // category-wise % (shob-product discount-er cheye egulo agey pay). 0 = ei category-te discount nai
     discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 20 }
   };
 
@@ -44,16 +47,24 @@
     var srcD = src.discounts && typeof src.discounts === 'object' ? src.discounts : {};
     var d = {};
     Object.keys(srcD).forEach(function (k) {
-      var p = clampPct(srcD[k]);
+      var v = srcD[k];
+      if (v === null || v === undefined || v === '' || typeof v === 'boolean') return;
+      if (Number(v) === 0) { d[k] = 0; return; }      // 0 = "ei category-te discount hobe na"
+      var p = clampPct(v);
       if (p) d[k] = p;
     });
     return {
       active: src.active !== false,
       title: String(src.title == null ? '' : src.title).trim().slice(0, 40),
       bannerText: String(src.bannerText == null ? '' : src.bannerText).trim().slice(0, 240),
+      allActive: src.allActive === true,
+      allPercent: clampPct(src.allPercent),
       discounts: d
     };
   }
+
+  /* shob-product discount ON thakle tar %, noile 0 */
+  function allPct(cfg) { return cfg.allActive ? cfg.allPercent : 0; }
 
   function readCache() {
     try {
@@ -67,7 +78,9 @@
 
   function isLive(cfg) {
     cfg = cfg || current;
-    return !!cfg.active && Object.keys(cfg.discounts).length > 0;
+    if (!cfg.active) return false;
+    if (allPct(cfg) > 0) return true;
+    return Object.keys(cfg.discounts).some(function (k) { return cfg.discounts[k] > 0; });
   }
 
   function buildBanner(cfg) {
@@ -75,14 +88,23 @@
     if (cfg.bannerText) return cfg.bannerText;
     var order = Object.keys(LABELS);
     function idx(t) { var i = order.indexOf(t); return i < 0 ? 999 : i; }
+    function label(t) { return LABELS[t] || t; }
+    var all = allPct(cfg);
     var groups = {};
+    var excluded = [];
     Object.keys(cfg.discounts).sort(function (a, b) { return idx(a) - idx(b); }).forEach(function (t) {
       var p = cfg.discounts[t];
-      (groups[p] = groups[p] || []).push(LABELS[t] || t);
+      if (p === 0) { excluded.push(label(t)); return; }
+      if (p === all) return;                     // shob-product-er motoi, alada likhar dorkar nai
+      (groups[p] = groups[p] || []).push(label(t));
     });
     var parts = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; }).map(function (p) {
       return 'Flat ' + p + '% OFF on ' + groups[p].join(', ');
     });
+    if (all > 0) {
+      var what = parts.length ? 'all other products' : 'all products';
+      parts.push('Flat ' + all + '% OFF on ' + what + (excluded.length ? ' (except ' + excluded.join(', ') + ')' : ''));
+    }
     var out = parts.join('  ·  ');
     if (cfg.title) out = cfg.title + '  ·  ' + out;
     return out.toUpperCase();
@@ -103,7 +125,8 @@
 
   function percentFor(p) {
     if (!p || !isLive()) return 0;
-    return hasOwn(current.discounts, p.type) ? current.discounts[p.type] : 0;
+    if (p.type && hasOwn(current.discounts, p.type)) return current.discounts[p.type];   // category rate agey (0 = discount nai)
+    return allPct(current);                                                               // noile shob-product rate
   }
 
   function priceInfo(p) {
