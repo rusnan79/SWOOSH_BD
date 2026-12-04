@@ -36,7 +36,7 @@
     allActive: false,          // true hole SHOB product-e allPercent % discount
     allPercent: 0,
     // category-wise % (shob-product discount-er cheye egulo agey pay). 0 = ei category-te discount nai
-    discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 20 }
+    discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 30 }
   };
 
   /* ---------------- config ---------------- */
