@@ -26,7 +26,13 @@
   var DEFAULT_CONFIG = {
     active: true,
     title: 'Winter Sale',
-    bannerText: '',
+    bannerText: '',            // khali = auto banner. Ek line = ek message (max 6 line)
+    bannerOn: null,            // null = sale live thakle dekhabe; true/false = admin-er pochonder (admin theke bodlay)
+    bannerSpeed: 60,           // px / second (20 = dhire, 160 = druto)
+    bannerDir: 'left',         // 'left' ba 'right'
+    bannerBg: '',              // '' = site-er default (kalo). Admin theke color bodlano jay
+    bannerFg: '',
+    bannerHl: '',
     allActive: false,          // true hole SHOB product-e allPercent % discount
     allPercent: 0,
     // category-wise % (shob-product discount-er cheye egulo agey pay). 0 = ei category-te discount nai
@@ -42,8 +48,18 @@
     return n > 90 ? 90 : n;
   }
 
+  var COLORS = { bg: '#0A0A0A', fg: '#FFFFFF', hl: '#FFD166' };   // banner-er default rong
+
+  function hex(v) {
+    v = String(v == null ? '' : v).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toUpperCase() : '';
+  }
+
   function normalize(raw) {
     var src = raw && typeof raw === 'object' ? raw : DEFAULT_CONFIG;
+    var spd = Math.round(Number(src.bannerSpeed));
+    if (!isFinite(spd) || spd <= 0) spd = 60;
+    spd = Math.min(160, Math.max(20, spd));
     var srcD = src.discounts && typeof src.discounts === 'object' ? src.discounts : {};
     var d = {};
     Object.keys(srcD).forEach(function (k) {
@@ -56,7 +72,13 @@
     return {
       active: src.active !== false,
       title: String(src.title == null ? '' : src.title).trim().slice(0, 40),
-      bannerText: String(src.bannerText == null ? '' : src.bannerText).trim().slice(0, 240),
+      bannerText: String(src.bannerText == null ? '' : src.bannerText).replace(/\r/g, '').trim().slice(0, 600),
+      bannerOn: src.bannerOn === true ? true : (src.bannerOn === false ? false : null),
+      bannerSpeed: spd,
+      bannerDir: src.bannerDir === 'right' ? 'right' : 'left',
+      bannerBg: hex(src.bannerBg),
+      bannerFg: hex(src.bannerFg),
+      bannerHl: hex(src.bannerHl),
       allActive: src.allActive === true,
       allPercent: clampPct(src.allPercent),
       discounts: d
@@ -83,9 +105,35 @@
     return Object.keys(cfg.discounts).some(function (k) { return cfg.discounts[k] > 0; });
   }
 
+  /* admin-er likha message: ek line = ek message (max 6) */
+  function customLines(cfg) {
+    return String(cfg.bannerText || '').split('\n').map(function (s) { return s.trim(); })
+      .filter(Boolean).slice(0, 6).map(function (s) { return s.slice(0, 140); });
+  }
+
+  /* banner dekhabe ki? false = original static bar thakbe.
+     bannerOn===false -> kokhono na;  bannerOn===true + admin-er nijer text -> sale off thakleo dekhabe;
+     noile (auto) -> shudhu sale live thakle */
+  function bannerShown(cfg) {
+    cfg = cfg || current;
+    if (cfg.bannerOn === false) return false;
+    if (cfg.bannerOn === true && customLines(cfg).length) return true;
+    return isLive(cfg);
+  }
+
+  function bannerLines(cfg) {
+    cfg = cfg || current;
+    var c = customLines(cfg);
+    return c.length ? c : [autoBanner(cfg)];
+  }
+
   function buildBanner(cfg) {
     cfg = cfg || current;
-    if (cfg.bannerText) return cfg.bannerText;
+    var c = customLines(cfg);
+    return c.length ? c.join('  ·  ') : autoBanner(cfg);
+  }
+
+  function autoBanner(cfg) {
     var order = Object.keys(LABELS);
     function idx(t) { var i = order.indexOf(t); return i < 0 ? 999 : i; }
     function label(t) { return LABELS[t] || t; }
@@ -189,14 +237,14 @@
 
   /* ---------------- styles (ticker + sale price) ---------------- */
   var css = [
-    '.announce.is-sale{padding:0;overflow:hidden;text-align:left;letter-spacing:normal}',
-    '.ticker{overflow:hidden;white-space:nowrap;padding:9px 0;line-height:1.25}',
-    '.ticker-track{display:flex;width:max-content;animation:swooshTicker 36s linear infinite;will-change:transform}',
+    '.tk-host.tk-on{padding:0;overflow:hidden;text-align:left;letter-spacing:normal;background:var(--tk-bg,#0A0A0A);color:var(--tk-fg,#fff)}',
+    '.ticker{overflow:hidden;white-space:nowrap;padding:9px 0;line-height:1.25;contain:content}',
+    '.ticker-track{display:flex;width:max-content;animation:swooshTicker 36s linear infinite;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}',
     '@media (hover:hover){.ticker:hover .ticker-track{animation-play-state:paused}}',
     '.ticker-group{display:flex;flex:none}',
     '.ticker-item{display:inline-flex;align-items:center;flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}',
     '.ticker-item::after{content:"";flex:none;width:5px;height:5px;margin:0 26px;background:currentColor;opacity:.55;transform:rotate(45deg)}',
-    '.tk-hl{color:#FFD166;font-weight:700}',
+    '.tk-hl{color:var(--tk-hl,#FFD166);font-weight:700}',
     '@keyframes swooshTicker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}',
     '@media (max-width:600px){.ticker{padding:8px 0}.ticker-item{font-size:10px;letter-spacing:.1em}.ticker-item::after{margin:0 20px}}',
     '@media (prefers-reduced-motion:reduce){',
@@ -221,7 +269,8 @@
   (document.head || document.documentElement).appendChild(styleEl);
 
   /* ---------------- moving banner ---------------- */
-  var announceEl = null, staticHTML = '', tickerText = '', lastW = 0;
+  var announceEl = null, staticHTML = '';
+  var mounted = [];                       // je je jaygay banner ashe (website-er bar + admin preview)
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -235,36 +284,66 @@
       esc(text).replace(/(\d{1,2}%\s*OFF)/gi, '<b class="tk-hl">$1</b>') + '</span></span>';
   }
 
-  function layoutTicker() {
-    if (!announceEl) return;
-    var track = announceEl.querySelector('.ticker-track');
+  function setVar(host, name, val) {
+    if (val) host.style.setProperty(name, val); else host.style.removeProperty(name);
+  }
+
+  function layoutOne(rec) {
+    var track = rec.host.querySelector('.ticker-track');
     if (!track) return;
     var groups = track.querySelectorAll('.ticker-group');
     if (groups.length < 2) return;
-    var one = itemHtml(tickerText);
+    var one = rec.lines.map(itemHtml).join('');
     groups[0].innerHTML = one;
-    var w = groups[0].firstChild.getBoundingClientRect().width || 320;
-    var need = Math.max(2, Math.ceil((window.innerWidth * 1.25) / w));
+    var w = groups[0].getBoundingClientRect().width || 320;
+    var hostW = rec.host.clientWidth || window.innerWidth;
+    var need = Math.max(1, Math.ceil((hostW * 1.25) / w));
     var html = '';
     for (var i = 0; i < need; i++) html += one;
     groups[0].innerHTML = html;
     groups[1].innerHTML = html;
     var gw = groups[0].getBoundingClientRect().width || (w * need);
-    track.style.animationDuration = Math.max(14, gw / 60) + 's';   // ~60px per second
-    lastW = window.innerWidth;
+    track.style.animationDuration = Math.max(6, gw / rec.speed) + 's';      // speed = px per second
+    track.style.animationDirection = rec.dir === 'right' ? 'reverse' : 'normal';
+    rec.w = hostW;
+  }
+
+  /* banner-ta kono element-e boshao (website-er upore-r bar, admin-er preview) */
+  function mountTicker(host, cfg) {
+    cfg = cfg || current;
+    var lines = bannerLines(cfg);
+    host.classList.add('tk-host', 'tk-on');
+    setVar(host, '--tk-bg', cfg.bannerBg);
+    setVar(host, '--tk-fg', cfg.bannerFg);
+    setVar(host, '--tk-hl', cfg.bannerHl);
+    host.innerHTML =
+      '<div class="ticker" role="marquee" aria-label="' + esc(lines.join(' · ')) + '">' +
+      '<div class="ticker-track"><div class="ticker-group"></div><div class="ticker-group" aria-hidden="true"></div></div></div>';
+    mounted = mounted.filter(function (r) { return r.host !== host && r.host.isConnected; });
+    var rec = { host: host, lines: lines, speed: cfg.bannerSpeed, dir: cfg.bannerDir, w: 0 };
+    mounted.push(rec);
+    layoutOne(rec);
+  }
+
+  function unmountTicker(host) {
+    mounted = mounted.filter(function (r) { return r.host !== host; });
+    host.classList.remove('tk-host', 'tk-on');
+    ['--tk-bg', '--tk-fg', '--tk-hl'].forEach(function (n) { host.style.removeProperty(n); });
+  }
+
+  function relayoutAll() {
+    mounted = mounted.filter(function (r) { return r.host.isConnected; });
+    mounted.forEach(layoutOne);
   }
 
   function renderTicker() {
     if (!announceEl) return;
-    if (isLive()) {
-      tickerText = buildBanner();
+    if (bannerShown(current)) {
       announceEl.classList.add('is-sale');
-      announceEl.innerHTML =
-        '<div class="ticker" role="marquee" aria-label="' + esc(tickerText) + '">' +
-        '<div class="ticker-track"><div class="ticker-group"></div><div class="ticker-group" aria-hidden="true"></div></div></div>';
-      layoutTicker();
+      mountTicker(announceEl, current);
     } else {
       announceEl.classList.remove('is-sale');
+      unmountTicker(announceEl);
       announceEl.innerHTML = staticHTML;
     }
   }
@@ -282,10 +361,12 @@
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { if (window.innerWidth !== lastW) layoutTicker(); }, 200);
-  });
-  window.addEventListener('load', layoutTicker);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTicker);
+    rt = setTimeout(function () {
+      mounted.forEach(function (r) { if ((r.host.clientWidth || window.innerWidth) !== r.w) layoutOne(r); });
+    }, 200);
+  }, { passive: true });
+  window.addEventListener('load', relayoutAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutAll);
 
   /* ---------------- public API ---------------- */
   window.SwooshSale = {
@@ -298,6 +379,10 @@
     parse: parse,
     format: format,
     buildBanner: buildBanner,
+    bannerShown: bannerShown,
+    mountTicker: mountTicker,
+    unmountTicker: unmountTicker,
+    COLORS: COLORS,
     fetchRemote: fetchRemote,
     labels: LABELS,
     DEFAULT: DEFAULT_CONFIG
