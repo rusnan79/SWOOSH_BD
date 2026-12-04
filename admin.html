@@ -433,6 +433,25 @@
     word-break:break-word;
   }
   .sale-preview.off{ background:rgba(255,255,255,.05); color:var(--ink-dim); text-transform:none; letter-spacing:.02em; font-weight:500; font-size:12.5px; }
+  .sale-sticky{ flex:none; background:#081226; display:flex; flex-direction:column; gap:7px; padding:12px 22px; border-bottom:1px solid var(--line); }
+  @media(max-width:520px){ .sale-sticky{ padding:10px 18px; } }
+  .banner-box{ display:flex; flex-direction:column; gap:16px; padding:14px; border:1px solid var(--line); border-radius:var(--r); background:rgba(255,255,255,.02); }
+  .bn-field{ display:flex; flex-direction:column; gap:8px; transition:opacity .2s; }
+  .banner-box.off .bn-field{ opacity:.4; pointer-events:none; }
+  .bn-label{ font-size:12px; color:var(--ink-dim); font-weight:500; }
+  .bn-label i{ font-style:normal; opacity:.7; }
+  .bn-range{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-dim); }
+  .bn-range input{ flex:1; min-width:0; accent-color:var(--blue-2); height:28px; touch-action:pan-y; }
+  .bn-range output{ min-width:32px; text-align:right; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  .bn-seg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .bn-seg label{ position:relative; cursor:pointer; }
+  .bn-seg input{ position:absolute; opacity:0; pointer-events:none; }
+  .bn-seg span{ display:block; text-align:center; padding:10px 8px; border:1px solid var(--line-2); border-radius:var(--r-sm); font-size:12.5px; color:var(--ink-soft); transition:background .15s, border-color .15s; }
+  .bn-seg input:checked + span{ background:rgba(59,127,255,.16); border-color:rgba(59,127,255,.6); color:var(--white); }
+  .bn-seg input:focus-visible + span{ outline:2px solid var(--blue-2); outline-offset:2px; }
+  .bn-colors{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .bn-colors label{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; }
+  .bn-colors input[type=color]{ width:36px; height:36px; padding:0; border:1px solid var(--line-2); border-radius:8px; background:none; cursor:pointer; }
   .sale-list{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
   .sale-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 14px; border-bottom:1px solid var(--line); }
   .sale-row:last-child{ border-bottom:none; }
@@ -671,6 +690,11 @@
       </button>
     </div>
 
+    <div class="sale-sticky">
+      <span class="field-label">Live preview <span class="field-optional">(website-er upore moving banner)</span></span>
+      <div class="sale-preview" id="salePreview"></div>
+    </div>
+
     <form id="saleForm" class="modal-body" novalidate>
       <label class="toggle">
         <input type="checkbox" id="saleActive" checked>
@@ -678,10 +702,6 @@
         <span class="toggle-label">Sale is ON</span>
       </label>
 
-      <div class="field">
-        <span class="field-label">Banner preview <span class="field-optional">(website-er upore moving line)</span></span>
-        <div class="sale-preview" id="salePreview"></div>
-      </div>
 
       <div class="field">
         <span class="field-label">Sob product-e discount</span>
@@ -710,11 +730,50 @@
         <span class="field-hint">Jei category-te alada discount dibe tar ghor-e <b>% lekho</b> (1–90). Khali = shob-product discount-er motoi (ba kono discount nai). <b>0</b> = ei category-te discount nai. Website-e <b>original price kata</b> thake, pashe <b>notun price</b> o <b>-% OFF</b> tag dekhay; Bag ar WhatsApp message-eo discount price jay.</span>
       </div>
 
-      <label class="field">
-        <span class="field-label">Custom banner text <span class="field-optional">(optional)</span></span>
-        <textarea id="saleBannerText" rows="2" maxlength="240" placeholder="Khali rakho — banner nijei toiri hobe"></textarea>
-        <span class="field-hint">Khali rakhle upore-r category/% theke banner auto toiri hoy.</span>
-      </label>
+      <div class="field">
+        <span class="field-label">Moving banner <span class="field-optional">(website-er upore-r chola line)</span></span>
+        <div class="banner-box" id="bannerBox">
+          <label class="toggle">
+            <input type="checkbox" id="bannerOn" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-label">Moving banner dekhao</span>
+          </label>
+
+          <label class="bn-field">
+            <span class="bn-label">Banner-er lekha <i>(optional — khali rakhle discount theke auto toiri hoy)</i></span>
+            <textarea id="saleBannerText" rows="3" maxlength="600" placeholder="Jemon:&#10;WINTER SALE — Sneakers 30% OFF&#10;Free delivery on orders over ৳ 5,000"></textarea>
+          </label>
+
+          <div class="bn-field">
+            <span class="bn-label">Speed</span>
+            <div class="bn-range">
+              <span>Slow</span>
+              <input type="range" id="bannerSpeed" min="20" max="160" step="5" value="60" aria-label="Banner speed">
+              <span>Fast</span>
+              <output id="bannerSpeedOut" for="bannerSpeed">60</output>
+            </div>
+          </div>
+
+          <div class="bn-field">
+            <span class="bn-label">Kon dik-e cholbe</span>
+            <div class="bn-seg">
+              <label><input type="radio" name="bannerDir" value="left" checked><span>&larr; Dan theke bam-e (normal)</span></label>
+              <label><input type="radio" name="bannerDir" value="right"><span>Bam theke dan-e &rarr;</span></label>
+            </div>
+          </div>
+
+          <div class="bn-field">
+            <span class="bn-label">Rong</span>
+            <div class="bn-colors">
+              <label><input type="color" id="bannerBg" value="#0A0A0A" aria-label="Banner background colour"><span>Background</span></label>
+              <label><input type="color" id="bannerFg" value="#FFFFFF" aria-label="Banner text colour"><span>Lekha</span></label>
+              <label><input type="color" id="bannerHl" value="#FFD166" aria-label="Banner highlight colour"><span>% OFF</span></label>
+              <button type="button" class="link-btn" id="bannerColorReset">Default rong</button>
+            </div>
+          </div>
+        </div>
+        <span class="field-hint"><b>Ek line = ek message</b> (max 6 ta) — ekta-ekta kore ghure ghure cholbe. Lekhar moddhe <b>30% OFF</b> likhle oi ongsho highlight rong-e dekhabe. Sale <b>OFF</b> thakleo nijer lekha (jemon free delivery) chalate paro — lekha likhe <b>Moving banner dekhao</b> ON rakho. Toggle OFF korle banner-er jaygay ager sadharon line thakbe.</span>
+      </div>
 
       <button type="button" class="link-btn" id="saleResetBtn">Winter offer-e fire jao (Sneakers 30%, Jackets / Hoodies / Sweaters / Shawl 20%)</button>
     </form>
@@ -1385,7 +1444,11 @@ const saleActive = $('saleActive'), saleTitle = $('saleTitle'), saleBannerText =
 const saleAllBox = $('saleAllBox'), saleAllActive = $('saleAllActive'), saleAllPct = $('saleAllPct');
 const saleRows = $('saleRows'), salePreview = $('salePreview'), saleResetBtn = $('saleResetBtn');
 const saleSaveBtn = $('saleSaveBtn'), saleSaveSpinner = $('saleSaveSpinner');
-let unsubscribeSale = null, saleSaving = false;
+const bannerBox = $('bannerBox'), bannerOn = $('bannerOn'), bannerSpeed = $('bannerSpeed'), bannerSpeedOut = $('bannerSpeedOut');
+const bannerBg = $('bannerBg'), bannerFg = $('bannerFg'), bannerHl = $('bannerHl'), bannerColorReset = $('bannerColorReset');
+const bannerDirInputs = [...document.querySelectorAll('input[name="bannerDir"]')];
+const BN_COLORS = (window.SwooshSale && window.SwooshSale.COLORS) || { bg: '#0A0A0A', fg: '#FFFFFF', hl: '#FFD166' };
+let unsubscribeSale = null, saleSaving = false, previewTimer = null;
 
 function subscribeToSale(){
   if (unsubscribeSale) return;
@@ -1404,7 +1467,7 @@ function renderSaleDot(){
 }
 
 function currentSaleCfg(){
-  return window.SwooshSale ? window.SwooshSale.get() : { active: true, title: '', bannerText: '', allActive: false, allPercent: 0, discounts: {} };
+  return window.SwooshSale ? window.SwooshSale.get() : { active: true, title: '', bannerText: '', bannerOn: null, bannerSpeed: 60, bannerDir: 'left', bannerBg: '', bannerFg: '', bannerHl: '', allActive: false, allPercent: 0, discounts: {} };
 }
 
 function fillSaleForm(cfg){
@@ -1412,6 +1475,13 @@ function fillSaleForm(cfg){
   saleActive.checked = cfg.active;
   saleTitle.value = cfg.title || '';
   saleBannerText.value = cfg.bannerText || '';
+  bannerOn.checked = cfg.bannerOn !== false;
+  bannerSpeed.value = String(cfg.bannerSpeed || 60);
+  bannerSpeedOut.textContent = bannerSpeed.value;
+  bannerDirInputs.forEach((r) => { r.checked = r.value === (cfg.bannerDir === 'right' ? 'right' : 'left'); });
+  bannerBg.value = (cfg.bannerBg || BN_COLORS.bg).toLowerCase();
+  bannerFg.value = (cfg.bannerFg || BN_COLORS.fg).toLowerCase();
+  bannerHl.value = (cfg.bannerHl || BN_COLORS.hl).toLowerCase();
   saleAllActive.checked = !!cfg.allActive;
   saleAllPct.value = cfg.allPercent ? String(cfg.allPercent) : '';
   saleRows.innerHTML = TYPE_OPTIONS.map(([v, l]) => `
@@ -1449,7 +1519,14 @@ function collectSale(){
     cfg: {
       active: saleActive.checked,
       title: saleTitle.value.trim().slice(0, 40),
-      bannerText: saleBannerText.value.trim().slice(0, 240),
+      bannerText: saleBannerText.value.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 6).map((l) => l.slice(0, 140)).join('\n'),
+      bannerOn: bannerOn.checked,
+      bannerSpeed: Math.min(160, Math.max(20, Number(bannerSpeed.value) || 60)),
+      bannerDir: (bannerDirInputs.find((r) => r.checked) || { value: 'left' }).value,
+      // default rong hole '' rakhi (site-er nijer rong-i thakbe)
+      bannerBg: bannerBg.value.toUpperCase() === BN_COLORS.bg ? '' : bannerBg.value.toUpperCase(),
+      bannerFg: bannerFg.value.toUpperCase() === BN_COLORS.fg ? '' : bannerFg.value.toUpperCase(),
+      bannerHl: bannerHl.value.toUpperCase() === BN_COLORS.hl ? '' : bannerHl.value.toUpperCase(),
       allActive: saleAllActive.checked,
       allPercent,
       discounts,
@@ -1460,7 +1537,6 @@ function collectSale(){
 function updateSalePreview(){
   const { cfg } = collectSale();
   const allOn = cfg.allActive && cfg.allPercent > 0;
-  const hasAny = allOn || Object.keys(cfg.discounts).some((k) => cfg.discounts[k] > 0);
   saleAllBox.classList.toggle('on', allOn);
   saleRows.querySelectorAll('.sale-row').forEach((row) => {
     const inp = row.querySelector('input');
@@ -1469,13 +1545,22 @@ function updateSalePreview(){
     row.classList.toggle('excl', v === 0);
     inp.placeholder = allOn ? String(cfg.allPercent) : '0';     // khali thakle shob-product %-i lagbe
   });
-  if (cfg.active && hasAny){
+  bannerBox.classList.toggle('off', !bannerOn.checked);
+  const SS = window.SwooshSale;
+  if (SS && SS.bannerShown(cfg)){
     salePreview.classList.remove('off');
-    salePreview.textContent = window.SwooshSale ? window.SwooshSale.buildBanner(cfg) : 'SALE';
+    SS.mountTicker(salePreview, cfg);                 // website-er moto-i asol chola preview
   } else {
+    if (SS) SS.unmountTicker(salePreview);
     salePreview.classList.add('off');
-    salePreview.textContent = !cfg.active ? 'Sale is OFF — website-e kono discount / banner dekhabe na.' : 'Kono discount set kora nai — website-e discount dekhabe na.';
+    salePreview.textContent = !bannerOn.checked ? 'Banner OFF — website-e moving banner dekhabe na.'
+      : !cfg.active ? 'Sale is OFF — website-e kono discount / banner dekhabe na.'
+      : 'Kono discount set kora nai — website-e discount dekhabe na.';
   }
+}
+function queuePreview(){
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updateSalePreview, 90);   // slider/typing-e baar baar restart na korar jonno
 }
 
 function openSaleModal(){
@@ -1485,24 +1570,33 @@ function openSaleModal(){
 function closeSaleModal(){
   if (saleSaving) return;
   saleOverlay.classList.add('hidden');
+  if (window.SwooshSale) window.SwooshSale.unmountTicker(salePreview);   // modal bondho -> preview animation-o bondho
 }
 
 saleBtn.addEventListener('click', openSaleModal);
 saleCloseBtn.addEventListener('click', closeSaleModal);
 saleCancelBtn.addEventListener('click', closeSaleModal);
 saleOverlay.addEventListener('click', (e) => { if (e.target === saleOverlay) closeSaleModal(); });
-saleRows.addEventListener('input', updateSalePreview);
+saleRows.addEventListener('input', queuePreview);
 saleActive.addEventListener('change', updateSalePreview);
-saleTitle.addEventListener('input', updateSalePreview);
-saleBannerText.addEventListener('input', updateSalePreview);
-saleAllPct.addEventListener('input', updateSalePreview);
+saleTitle.addEventListener('input', queuePreview);
+saleBannerText.addEventListener('input', queuePreview);
+saleAllPct.addEventListener('input', queuePreview);
+bannerOn.addEventListener('change', updateSalePreview);
+bannerSpeed.addEventListener('input', () => { bannerSpeedOut.textContent = bannerSpeed.value; queuePreview(); });
+bannerDirInputs.forEach((r) => r.addEventListener('change', updateSalePreview));
+[bannerBg, bannerFg, bannerHl].forEach((c) => c.addEventListener('input', queuePreview));
+bannerColorReset.addEventListener('click', () => {
+  bannerBg.value = BN_COLORS.bg.toLowerCase(); bannerFg.value = BN_COLORS.fg.toLowerCase(); bannerHl.value = BN_COLORS.hl.toLowerCase();
+  updateSalePreview();
+});
 saleAllActive.addEventListener('change', () => {
   if (saleAllActive.checked && !saleAllPct.value.trim()) saleAllPct.focus();   // ON korle ekhoni % likhte bolbe
   updateSalePreview();
 });
 saleResetBtn.addEventListener('click', () => {
   const d = window.SwooshSale ? window.SwooshSale.DEFAULT : { active: true, title: 'Winter Sale', bannerText: '', discounts: {} };
-  fillSaleForm({ active: true, title: d.title, bannerText: '', allActive: false, allPercent: 0, discounts: { ...d.discounts } });
+  fillSaleForm({ active: true, title: d.title, bannerText: '', bannerOn: null, bannerSpeed: 60, bannerDir: 'left', bannerBg: '', bannerFg: '', bannerHl: '', allActive: false, allPercent: 0, discounts: { ...d.discounts } });
 });
 
 saleForm.addEventListener('submit', async (e) => {
