@@ -10,6 +10,7 @@
 <!-- Font CSS render block kore na (swap hoye ashe) -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600&display=swap"></noscript>
+<script>setTimeout(function(){var l=document.querySelector('link[rel=preload][as=style]');if(l){l.rel='stylesheet'}},2500)</script>
 <script src="sale.js" defer></script>
 <!-- Shop button-e hover/touch korle page age thekei ready hoye thake (Chrome) -->
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/shop.html*"},"eagerness":"moderate"}]}</script>
@@ -31,6 +32,7 @@ body{
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; 
 }
 a{color:inherit;} button{font-family:inherit;}
+a,button,[role=button]{ touch-action:manipulation; }
 
 .announce{ background:var(--ink); color:var(--white); text-align:center;
   font-size:11px; letter-spacing:.14em; font-weight:500; padding:9px 12px; transform:translateZ(0); }
@@ -121,11 +123,11 @@ footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); 
 </head>
 <body>
 
-<div class="announce">PREMIUM IMPORTED SNEAKERS, APPAREL &amp; FRAGRANCES</div>
+<div class="announce">PREMIUM AUTHENTIC SNEAKERS, APPAREL &amp; FRAGRANCES</div>
 
 <div class="hero">
   <div class="hero-main">
-    <div class="hero-eyebrow">Imported · Premium · Nationwide Delivery</div>
+    <div class="hero-eyebrow">Imported · Authenticated · Nationwide Delivery</div>
     <img src="logo-black.png" alt="SWOOSH logo" class="hero-logo" fetchpriority="high" decoding="async">
     <h1 class="hero-brand">SWOOSH</h1>
     <p class="hero-tag">Nike, Adidas, Gucci, Louis Vuitton, Dior, Chanel, Asics &amp; Balenciaga — sourced abroad, delivered across Bangladesh and to students overseas.</p>
@@ -140,10 +142,10 @@ footer{ text-align:center; padding:36px 20px; border-top:1px solid var(--line); 
 <section class="cat-section">
   <h2 class="cat-eyebrow">Shop by Category</h2>
   <div class="cat-grid" id="catGrid">
-    <a class="cat-tile" href="shop.html?gender=men"><img id="tileMen" src="men.jpg" alt="Men" loading="lazy" decoding="async"><span class="cat-tile-label">Men</span></a>
-    <a class="cat-tile" href="shop.html?gender=women"><img id="tileWomen" src="women.jpg" alt="Women" loading="lazy" decoding="async"><span class="cat-tile-label">Women</span></a>
-    <a class="cat-tile" href="shop.html?type=sunglasses"><img id="tileSunglasses" src="sunglass.jpg" alt="Sunglasses" loading="lazy" decoding="async"><span class="cat-tile-label">Sunglasses</span></a>
-    <a class="cat-tile" href="shop.html?type=umbrellas"><img id="tileUmbrellas" src="umbrella.jpg" alt="Umbrellas" loading="lazy" decoding="async"><span class="cat-tile-label">Umbrellas</span></a>
+    <a class="cat-tile" href="shop.html?gender=men"><img id="tileMen" src="photos/men.jpg" alt="Men" loading="lazy" decoding="async"><span class="cat-tile-label">Men</span></a>
+    <a class="cat-tile" href="shop.html?gender=women"><img id="tileWomen" src="photos/women.jpg" alt="Women" loading="lazy" decoding="async"><span class="cat-tile-label">Women</span></a>
+    <a class="cat-tile" href="shop.html?type=sunglasses"><img id="tileSunglasses" src="photos/sunglass.jpg" alt="Sunglasses" loading="lazy" decoding="async"><span class="cat-tile-label">Sunglasses</span></a>
+    <a class="cat-tile" href="shop.html?type=umbrellas"><img id="tileUmbrellas" src="photos/umbrella.jpg" alt="Umbrellas" loading="lazy" decoding="async"><span class="cat-tile-label">Umbrellas</span></a>
   </div>
 </section>
 
