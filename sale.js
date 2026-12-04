@@ -22,7 +22,7 @@
   };
 
   /* Admin-e kono sale save kora na thakle ei offer-i cholbe.
-     Men + Women shob sneakers 30%, Jackets/Hoodies/Sweaters/Shawl 20%. */
+     Men + Women shob sneakers and Shawl 30%, Jackets/Hoodies/Sweaters 20%. */
   var DEFAULT_CONFIG = {
     active: true,
     title: 'Winter Sale',
