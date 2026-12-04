@@ -437,6 +437,11 @@
   .sale-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 14px; border-bottom:1px solid var(--line); }
   .sale-row:last-child{ border-bottom:none; }
   .sale-row.has{ background:rgba(59,127,255,.09); }
+  .sale-row.excl .sale-row-label{ text-decoration:line-through; opacity:.6; }
+  .sale-all{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px; border:1px solid var(--line);
+    border-radius:var(--r); transition:border-color .2s, background .2s; }
+  .sale-all.on{ border-color:rgba(59,127,255,.55); background:rgba(59,127,255,.09); }
+  .sale-all .toggle{ margin:0; }
   .sale-row-label{ font-size:14px; color:var(--ink-soft); }
   .sale-row.has .sale-row-label{ color:var(--white); font-weight:500; }
   .sale-pct{ display:flex; align-items:center; gap:6px; flex:none; }
@@ -678,15 +683,31 @@
         <div class="sale-preview" id="salePreview"></div>
       </div>
 
+      <div class="field">
+        <span class="field-label">Sob product-e discount</span>
+        <div class="sale-all" id="saleAllBox">
+          <label class="toggle">
+            <input type="checkbox" id="saleAllActive">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-label">Shob product-e flat discount</span>
+          </label>
+          <label class="sale-pct">
+            <input type="text" inputmode="numeric" maxlength="2" id="saleAllPct" placeholder="0" aria-label="All products discount percent" autocomplete="off">
+            <span>%</span>
+          </label>
+        </div>
+        <span class="field-hint"><b>ON</b> korle <b>shob product</b>-e ei % discount hobe (notun product-eo). Niche kono category-te alada % dile oi category <b>oi %-i</b> pabe (jemon shob 10%, Sneakers 30%); category-te <b>0</b> likhle oi category-te discount hobe na. Bondho korte toggle OFF kore Save — % mone thakbe, abar ON korle ager %-i ashbe.</span>
+      </div>
+
       <label class="field">
         <span class="field-label">Sale name <span class="field-optional">(optional)</span></span>
         <input type="text" id="saleTitle" maxlength="40" placeholder="Winter Sale" autocomplete="off">
       </label>
 
       <div class="field">
-        <span class="field-label">Flat discount % per category</span>
+        <span class="field-label">Category-wise discount <span class="field-optional">(alada % dite chaile)</span></span>
         <div class="sale-list" id="saleRows"></div>
-        <span class="field-hint">Jei category-te discount dibe tar ghor-e <b>% lekho</b> (1–90). Khali rakhle discount nai. Website-e <b>original price kata</b> thake, pashe <b>notun price</b> o <b>-% OFF</b> tag dekhay; Bag ar WhatsApp message-eo discount price jay.</span>
+        <span class="field-hint">Jei category-te alada discount dibe tar ghor-e <b>% lekho</b> (1–90). Khali = shob-product discount-er motoi (ba kono discount nai). <b>0</b> = ei category-te discount nai. Website-e <b>original price kata</b> thake, pashe <b>notun price</b> o <b>-% OFF</b> tag dekhay; Bag ar WhatsApp message-eo discount price jay.</span>
       </div>
 
       <label class="field">
@@ -1361,6 +1382,7 @@ confirmDeleteBtn.addEventListener('click', async () => {
 const saleBtn = $('saleBtn'), saleDot = $('saleDot'), saleOverlay = $('saleOverlay');
 const saleCloseBtn = $('saleCloseBtn'), saleCancelBtn = $('saleCancelBtn'), saleForm = $('saleForm');
 const saleActive = $('saleActive'), saleTitle = $('saleTitle'), saleBannerText = $('saleBannerText');
+const saleAllBox = $('saleAllBox'), saleAllActive = $('saleAllActive'), saleAllPct = $('saleAllPct');
 const saleRows = $('saleRows'), salePreview = $('salePreview'), saleResetBtn = $('saleResetBtn');
 const saleSaveBtn = $('saleSaveBtn'), saleSaveSpinner = $('saleSaveSpinner');
 let unsubscribeSale = null, saleSaving = false;
@@ -1382,18 +1404,21 @@ function renderSaleDot(){
 }
 
 function currentSaleCfg(){
-  return window.SwooshSale ? window.SwooshSale.get() : { active: true, title: '', bannerText: '', discounts: {} };
+  return window.SwooshSale ? window.SwooshSale.get() : { active: true, title: '', bannerText: '', allActive: false, allPercent: 0, discounts: {} };
 }
 
 function fillSaleForm(cfg){
+  const has = (k) => Object.prototype.hasOwnProperty.call(cfg.discounts, k);
   saleActive.checked = cfg.active;
   saleTitle.value = cfg.title || '';
   saleBannerText.value = cfg.bannerText || '';
+  saleAllActive.checked = !!cfg.allActive;
+  saleAllPct.value = cfg.allPercent ? String(cfg.allPercent) : '';
   saleRows.innerHTML = TYPE_OPTIONS.map(([v, l]) => `
     <div class="sale-row${cfg.discounts[v] ? ' has' : ''}" data-row="${v}">
       <span class="sale-row-label">${esc(l)}</span>
       <label class="sale-pct">
-        <input type="text" inputmode="numeric" maxlength="2" data-type="${v}" value="${cfg.discounts[v] || ''}" placeholder="0" aria-label="${esc(l)} discount percent" autocomplete="off">
+        <input type="text" inputmode="numeric" maxlength="2" data-type="${v}" value="${has(v) ? cfg.discounts[v] : ''}" placeholder="0" aria-label="${esc(l)} discount percent" autocomplete="off">
         <span>%</span>
       </label>
     </div>`).join('');
@@ -1406,16 +1431,27 @@ function collectSale(){
   saleRows.querySelectorAll('input[data-type]').forEach((inp) => {
     const raw = inp.value.trim();
     if (!raw) return;
-    const n = Number(raw);
-    if (!/^\d{1,2}$/.test(raw) || n > 90){ if (!bad) bad = typeLabel(inp.dataset.type); return; }
-    if (n > 0) discounts[inp.dataset.type] = n;
+    if (!/^\d{1,2}$/.test(raw) || Number(raw) > 90){
+      if (!bad) bad = `${typeLabel(inp.dataset.type)}: 0 theke 90-er moddhe whole number dao.`;
+      return;
+    }
+    discounts[inp.dataset.type] = Number(raw);      // 0 = ei category-te discount nai
   });
+  const allRaw = saleAllPct.value.trim();
+  let allPercent = 0;
+  if (allRaw){
+    if (!/^\d{1,2}$/.test(allRaw) || Number(allRaw) > 90){ if (!bad) bad = 'Sob product-er %: 1 theke 90-er moddhe dao.'; }
+    else allPercent = Number(allRaw);
+  }
+  if (saleAllActive.checked && allPercent === 0 && !bad) bad = 'Sob product-e discount ON ache — kot % dibe likho (1–90), noile toggle OFF koro.';
   return {
     bad,
     cfg: {
       active: saleActive.checked,
       title: saleTitle.value.trim().slice(0, 40),
       bannerText: saleBannerText.value.trim().slice(0, 240),
+      allActive: saleAllActive.checked,
+      allPercent,
       discounts,
     },
   };
@@ -1423,17 +1459,22 @@ function collectSale(){
 
 function updateSalePreview(){
   const { cfg } = collectSale();
-  const hasAny = Object.keys(cfg.discounts).length > 0;
+  const allOn = cfg.allActive && cfg.allPercent > 0;
+  const hasAny = allOn || Object.keys(cfg.discounts).some((k) => cfg.discounts[k] > 0);
+  saleAllBox.classList.toggle('on', allOn);
   saleRows.querySelectorAll('.sale-row').forEach((row) => {
     const inp = row.querySelector('input');
-    row.classList.toggle('has', !!cfg.discounts[inp.dataset.type]);
+    const v = cfg.discounts[inp.dataset.type];
+    row.classList.toggle('has', v > 0);
+    row.classList.toggle('excl', v === 0);
+    inp.placeholder = allOn ? String(cfg.allPercent) : '0';     // khali thakle shob-product %-i lagbe
   });
   if (cfg.active && hasAny){
     salePreview.classList.remove('off');
     salePreview.textContent = window.SwooshSale ? window.SwooshSale.buildBanner(cfg) : 'SALE';
   } else {
     salePreview.classList.add('off');
-    salePreview.textContent = !cfg.active ? 'Sale is OFF — website-e kono discount / banner dekhabe na.' : 'Kono category-te % deya nai — discount dekhabe na.';
+    salePreview.textContent = !cfg.active ? 'Sale is OFF — website-e kono discount / banner dekhabe na.' : 'Kono discount set kora nai — website-e discount dekhabe na.';
   }
 }
 
@@ -1454,9 +1495,14 @@ saleRows.addEventListener('input', updateSalePreview);
 saleActive.addEventListener('change', updateSalePreview);
 saleTitle.addEventListener('input', updateSalePreview);
 saleBannerText.addEventListener('input', updateSalePreview);
+saleAllPct.addEventListener('input', updateSalePreview);
+saleAllActive.addEventListener('change', () => {
+  if (saleAllActive.checked && !saleAllPct.value.trim()) saleAllPct.focus();   // ON korle ekhoni % likhte bolbe
+  updateSalePreview();
+});
 saleResetBtn.addEventListener('click', () => {
   const d = window.SwooshSale ? window.SwooshSale.DEFAULT : { active: true, title: 'Winter Sale', bannerText: '', discounts: {} };
-  fillSaleForm({ active: true, title: d.title, bannerText: '', discounts: { ...d.discounts } });
+  fillSaleForm({ active: true, title: d.title, bannerText: '', allActive: false, allPercent: 0, discounts: { ...d.discounts } });
 });
 
 saleForm.addEventListener('submit', async (e) => {
@@ -1464,7 +1510,7 @@ saleForm.addEventListener('submit', async (e) => {
   if (saleSaving) return;
   const { cfg, bad } = collectSale();
   if (bad){
-    toast(`${bad}: % must be a whole number from 1 to 90 (khali rakhle discount nai).`, 'error');
+    toast(bad, 'error');
     return;
   }
   saleSaving = true;
