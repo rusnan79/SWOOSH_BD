@@ -7,8 +7,24 @@
 <title>SWOOSH — Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<!-- Font CSS render block kore na (swap hoye ashe) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant:ital,wght@1,600;1,700&family=Outfit:wght@400;500;600;700&display=swap"></noscript>
+<script>setTimeout(function(){var l=document.querySelector('link[rel=preload][as=style]');if(l){l.rel='stylesheet'}},2500)</script>
+<script src="sale.js" defer></script>
+<script>
+/* Hero chobi JS-er opekkhay na thheke ekdom download shuru kore */
+(function(){var q=new URLSearchParams(location.search),g=q.get('gender'),t=q.get('type');
+var f=g==='men'?'men.jpg':g==='women'?'women.jpg':t==='sunglasses'?'sunglass.jpg':t==='umbrellas'?'umbrella.jpg':'';
+if(f){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;l.setAttribute('fetchpriority','high');document.head.appendChild(l);}})();
+</script>
+<!-- Menu / category link-e hover/touch korle page age thekei ready (Chrome) -->
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/shop.html*"},"eagerness":"moderate"}]}</script>
 <style>
+@view-transition{ navigation:auto; }
+::view-transition-old(root),::view-transition-new(root){ animation-duration:.22s; }
 :root {
   --bg:      #FCFCFA;
   --ink:     #0A0A0A;
@@ -20,12 +36,14 @@
   --r: 2px;
   --t1: .15s; --t2: .3s;
   --eo: cubic-bezier(0,0,.2,1);
+  --ease: cubic-bezier(.22,1,.36,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+html{-webkit-text-size-adjust:100%;}
 body{ font-family:'Outfit',sans-serif; background:var(--bg); color:var(--ink); min-height:100dvh; overflow-x:hidden;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
 a{color:inherit;} button{font-family:inherit;}
+a,button,input,select,label,summary,[role=button],[role=option]{ touch-action:manipulation; }
 ::selection{background:var(--ink);color:var(--white);}
 
 @media (prefers-reduced-motion: reduce){
@@ -78,14 +96,14 @@ header{ display:flex; align-items:center; gap:18px; padding:20px 24px; border-bo
 .menu-overlay.open{ opacity:1; visibility:visible; }
 .menu-panel{ position:fixed; top:0; left:0; height:100dvh; width:min(300px,84vw); background:var(--white);
   z-index:1950; box-shadow:14px 0 50px rgba(0,0,0,.12); display:flex; flex-direction:column;
-  transform:translateX(-100%); transition:transform var(--t2) var(--eo); }
-.menu-panel.open{ transform:none; }
+  transform:translateX(-100%); visibility:hidden; transition:transform .4s var(--ease), visibility .4s; }
+.menu-panel.open{ transform:none; visibility:visible; }
 .menu-head{ padding:22px; border-bottom:1px solid var(--line); display:flex; align-items:center;
   justify-content:space-between; flex-shrink:0; }
 .menu-head .logo-mark{ font-size:1.3rem; }
 .menu-head .logo-img{ width:36px; height:36px; }
 .menu-close{ background:none; border:none; font-size:24px; cursor:pointer; color:var(--ink); line-height:1; padding:4px; }
-.menu-links{ display:flex; flex-direction:column; padding:8px 0; overflow-y:auto; flex:1; }
+.menu-links{ display:flex; flex-direction:column; padding:8px 0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; flex:1; }
 .menu-links a{ padding:16px 22px; text-decoration:none; color:var(--ink); font-size:14.5px; font-weight:500;
   letter-spacing:.02em; border-bottom:1px solid var(--surface); transition:background var(--t1); }
 .menu-links a:active, .menu-links a:hover{ background:var(--surface); }
@@ -111,11 +129,18 @@ header{ display:flex; align-items:center; gap:18px; padding:20px 24px; border-bo
 .search-box{ position:relative; }
 .search-box svg{ position:absolute; left:16px; top:50%; transform:translateY(-50%);
   width:15px; height:15px; opacity:.4; pointer-events:none; }
-#searchInput{ width:100%; padding:14px 16px 14px 42px; border:1px solid var(--line);
+#searchInput{ width:100%; padding:14px 46px 14px 42px; border:1px solid var(--line);
   border-radius:var(--r); background:var(--white); font-size:16px; letter-spacing:.03em;
-  color:var(--ink); outline:none; transition:border-color var(--t1); }
+  color:var(--ink); outline:none; -webkit-appearance:none; appearance:none;
+  transition:border-color var(--t1), box-shadow .2s var(--ease); }
+#searchInput::-webkit-search-cancel-button,#searchInput::-webkit-search-decoration{ -webkit-appearance:none; appearance:none; display:none; }
 #searchInput::placeholder{ color:var(--ink-45); text-transform:uppercase; letter-spacing:.06em; }
-#searchInput:focus{ border-color:var(--ink); }
+#searchInput:focus{ border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,10,10,.06); }
+.search-clear{ position:absolute; right:8px; top:50%; width:30px; height:30px; margin-top:-15px; border:none;
+  border-radius:50%; background:var(--surface); color:var(--ink-70); font-size:18px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:background var(--t1), transform .15s var(--ease); }
+.search-clear:hover{ background:var(--line); }
+.search-clear:active{ transform:scale(.88); }
 
 /* ---------- CATEGORY PICTURE GRID ---------- */
 .cat-section{ max-width:1400px; margin:0 auto; padding:36px 20px 6px; }
@@ -143,34 +168,65 @@ main{ max-width:1400px; margin:0 auto; padding:0 20px 100px; }
   font-size:clamp(1.8rem,5vw,2.8rem); }
 .sec-controls{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .sec-count{ font-size:11px; letter-spacing:.1em; color:var(--ink-45); white-space:nowrap; }
+/* Custom sort dropdown (native select-er jaygay) */
 .sort-wrap{ position:relative; }
-.sort-wrap::after{ content:''; position:absolute; right:11px; top:50%; width:6px; height:6px;
-  border-right:1.5px solid var(--ink-70); border-bottom:1.5px solid var(--ink-70);
-  transform:translateY(-70%) rotate(45deg); pointer-events:none; }
-#sortSelect{ appearance:none; -webkit-appearance:none; -moz-appearance:none; border:1px solid var(--line);
-  background:var(--white); color:var(--ink-70); font-size:10.5px; font-weight:600; letter-spacing:.08em;
-  text-transform:uppercase; padding:9px 28px 9px 13px; border-radius:var(--r); cursor:pointer; outline:none;
-  transition:border-color var(--t1); }
-#sortSelect:focus{ border-color:var(--ink); }
+.sort-btn{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--white);
+  color:var(--ink); font-family:inherit; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  padding:9px 13px; border-radius:999px; cursor:pointer; -webkit-user-select:none; user-select:none;
+  transition:border-color var(--t1), box-shadow .2s var(--ease), transform .12s var(--ease); }
+.sort-btn:hover{ border-color:var(--ink-45); }
+.sort-btn:active{ transform:scale(.97); }
+.sort-wrap.open .sort-btn{ border-color:var(--ink); }
+.sort-btn:focus-visible{ outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,10,10,.08); }
+.sort-ico{ width:14px; height:14px; flex:none; opacity:.7; }
+.sort-chev{ width:11px; height:11px; flex:none; opacity:.6; transition:transform .28s var(--ease); }
+.sort-wrap.open .sort-chev{ transform:rotate(180deg); }
+.sort-menu{ position:absolute; right:0; top:calc(100% + 8px); z-index:300; min-width:218px; margin:0; padding:6px; list-style:none;
+  background:var(--white); border:1px solid var(--line); border-radius:14px;
+  box-shadow:0 18px 48px rgba(10,10,10,.14), 0 2px 8px rgba(10,10,10,.05);
+  transform-origin:100% 0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-6px) scale(.97);
+  transition:opacity .16s ease, transform .24s var(--ease), visibility 0s linear .24s; }
+.sort-wrap.open .sort-menu{ opacity:1; visibility:visible; pointer-events:auto; transform:none; transition-delay:0s; }
+.sort-menu li{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 12px; border-radius:9px;
+  font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-70); cursor:pointer;
+  outline:none; transition:background .12s, color .12s; }
+.sort-menu li:hover,.sort-menu li:focus-visible{ background:var(--surface); color:var(--ink); }
+.sort-menu li[aria-selected="true"]{ color:var(--ink); font-weight:700; }
+.sort-check{ width:13px; height:13px; flex:none; opacity:0; transform:scale(.6); transition:opacity .15s, transform .22s var(--ease); }
+.sort-menu li[aria-selected="true"] .sort-check{ opacity:1; transform:none; }
 
 .demo-note{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
   padding:12px 16px; font-size:11.5px; color:var(--ink-70); margin-bottom:22px; line-height:1.5; }
 .demo-note b{ color:var(--ink); }
 
 /* ---------- GRID / CARD ---------- */
-.grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:clamp(14px,2.4vw,28px); }
-@media (min-width:720px){ .grid{ grid-template-columns:repeat(3,1fr); } }
-@media (min-width:1100px){ .grid{ grid-template-columns:repeat(4,1fr); } }
+.grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px,2.4vw,28px); }
+@media (min-width:720px){ .grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1100px){ .grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
-.card{ display:flex; flex-direction:column; opacity:0; transform:translateY(16px);
-  transition:opacity .5s var(--eo), transform .5s var(--eo); }
-.card.vis{ opacity:1; transform:none; }
+/* content-visibility: screen-er baire-r card gulo browser render-i kore na -> scroll ar search onek halka */
+.card{ display:flex; flex-direction:column; min-width:0; content-visibility:auto; contain-intrinsic-block-size:auto 420px; }
+
+/* Loading skeleton */
+.sk-card{ display:flex; flex-direction:column; gap:10px; }
+.sk-img,.sk-line{ position:relative; overflow:hidden; background:var(--surface); }
+.sk-img{ aspect-ratio:4/5; }
+.sk-line{ height:11px; border-radius:2px; }
+.sk-line.w1{ width:34%; } .sk-line.w2{ width:80%; } .sk-line.w3{ width:46%; height:13px; }
+.sk-img::after,.sk-line::after{ content:''; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent); animation:skSlide 1.2s ease-in-out infinite; }
+@keyframes skSlide{ to{ transform:translateX(100%); } }
+.empty-btn{ margin-top:18px; padding:11px 22px; background:var(--ink); color:var(--white); border:1px solid var(--ink); cursor:pointer;
+  font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; transition:background var(--t1), color var(--t1), transform .12s var(--ease); }
+.empty-btn:hover{ background:var(--white); color:var(--ink); }
+.empty-btn:active{ transform:scale(.97); }
+.sec-head{ scroll-margin-top:96px; }
 
 .c-img{ position:relative; aspect-ratio:4/5; overflow:hidden; cursor:pointer; background:var(--surface); touch-action:pan-y; }
 .main-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
   opacity:0; transition:opacity .35s var(--eo), transform .6s var(--eo); }
 .main-img.on{ opacity:1; }
-.c-img:hover .main-img.on{ transform:scale(1.045); }
+@media (hover:hover){ .c-img:hover .main-img.on{ transform:scale(1.045); } }
 
 .tag{ position:absolute; top:10px; left:10px; z-index:3; background:var(--ink); color:var(--white);
   font-size:9.5px; font-weight:700; letter-spacing:.08em; padding:5px 10px; text-transform:uppercase; }
@@ -181,7 +237,7 @@ main{ max-width:1400px; margin:0 auto; padding:0 20px 100px; }
   color:var(--ink); font-size:9.5px; font-weight:600; padding:4px 8px; border-radius:999px; }
 .c-dots{ position:absolute; bottom:9px; left:0; right:0; z-index:3; display:flex; justify-content:center; gap:4px; }
 .c-dot{ width:4px; height:4px; border-radius:50%; background:rgba(255,255,255,.6);
-  box-shadow:0 1px 3px rgba(0,0,0,.3); cursor:pointer; transition:all var(--t1) var(--eo); }
+  box-shadow:0 1px 3px rgba(0,0,0,.3); cursor:pointer; transition:width var(--t1) var(--eo), background-color var(--t1) var(--eo); }
 .c-dot.on{ background:#fff; width:13px; border-radius:3px; }
 .c-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:3;
   background:rgba(255,255,255,.85); color:var(--ink); border:none; width:26px; height:26px;
@@ -261,12 +317,12 @@ footer{ text-align:center; padding:44px 20px 32px; border-top:1px solid var(--li
 .cart-overlay.open{ opacity:1; visibility:visible; }
 .cart-panel{ position:fixed; top:0; right:0; height:100dvh; width:min(400px,92vw); background:var(--white);
   z-index:1950; box-shadow:-14px 0 50px rgba(0,0,0,.12); display:flex; flex-direction:column;
-  transform:translateX(100%); transition:transform var(--t2) var(--eo); }
-.cart-panel.open{ transform:none; }
+  transform:translateX(100%); visibility:hidden; transition:transform .4s var(--ease), visibility .4s; }
+.cart-panel.open{ transform:none; visibility:visible; }
 .cart-head{ padding:22px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
 .cart-head h3{ font-family:'Cormorant',serif; font-style:italic; font-size:1.4rem; }
 .cart-close{ background:none; border:none; font-size:26px; cursor:pointer; color:var(--ink); line-height:1; }
-.cart-items{ flex:1; overflow-y:auto; padding:18px 22px; }
+.cart-items{ flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:18px 22px; }
 .cart-empty{ color:var(--ink-45); font-size:13px; text-align:center; margin-top:40px; }
 .cart-line{ display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-bottom:1px solid var(--surface); }
 .cart-line-img{ width:56px; height:70px; object-fit:cover; background:var(--surface); flex-shrink:0; }
@@ -321,14 +377,13 @@ footer{ text-align:center; padding:44px 20px 32px; border-top:1px solid var(--li
 
 /* ---------- PRODUCT DETAILS SHEET ---------- */
 html.dt-lock{ overflow:hidden; }
-.dt-overlay{ position:fixed; inset:0; z-index:1800; background:rgba(10,10,10,.45);
-  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+.dt-overlay{ position:fixed; inset:0; z-index:1800; background:rgba(10,10,10,.5);
   opacity:0; visibility:hidden; transition:opacity var(--t2), visibility var(--t2); }
 .dt-overlay.open{ opacity:1; visibility:visible; }
 .dt-sheet{ position:fixed; z-index:1850; left:0; right:0; bottom:0; max-height:92dvh; background:var(--white);
   border-radius:18px 18px 0 0; display:flex; flex-direction:column; overflow:hidden;
   box-shadow:0 -24px 70px rgba(0,0,0,.2);
-  transform:translateY(104%); visibility:hidden; transition:transform .45s var(--eo), visibility .45s; }
+  transform:translateY(104%); visibility:hidden; transition:transform .5s var(--ease), visibility .5s; }
 .dt-sheet.open{ transform:none; visibility:visible; }
 .dt-close{ position:absolute; top:12px; right:12px; z-index:6; width:38px; height:38px; border-radius:50%;
   border:1px solid var(--line); background:rgba(255,255,255,.94); color:var(--ink); font-size:22px; line-height:1;
@@ -378,7 +433,7 @@ html.dt-lock{ overflow:hidden; }
   .dt-sheet{ left:50%; right:auto; top:50%; bottom:auto; width:min(940px,92vw); height:min(660px,88dvh); max-height:none;
     border-radius:4px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
     transform:translate(-50%,-46%); opacity:0; box-shadow:0 40px 110px rgba(0,0,0,.3);
-    transition:transform .45s var(--eo), opacity .3s var(--eo), visibility .45s; }
+    transition:transform .5s var(--ease), opacity .3s var(--eo), visibility .5s; }
   .dt-sheet.open{ transform:translate(-50%,-50%); opacity:1; }
   .dt-body{ display:contents; }
   .dt-media{ grid-column:1; grid-row:1 / span 2; display:flex; flex-direction:column; min-height:0; background:var(--surface); }
@@ -423,9 +478,10 @@ html.dt-lock{ overflow:hidden; }
 </div>
 
 <div class="search-wrap">
-  <div class="search-box">
+  <div class="search-box" role="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" id="searchInput" placeholder="Search brands &amp; items (e.g. Dior, Nike)">
+    <input type="search" id="searchInput" placeholder="Search brands, items…" aria-label="Search products" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search">
+    <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>&times;</button>
   </div>
 </div>
 
@@ -442,18 +498,30 @@ html.dt-lock{ overflow:hidden; }
     <h2 class="sec-title" id="secTitle">Editorial</h2>
     <div class="sec-controls">
       <span class="sec-count" id="secCount"></span>
-      <div class="sort-wrap">
-        <select id="sortSelect" aria-label="Sort products">
-          <option value="featured">Featured</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-        </select>
+      <div class="sort-wrap" id="sortWrap">
+        <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu">
+          <svg class="sort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+          <span id="sortLabel">Featured</span>
+          <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="Sort products">
+          <li role="option" tabindex="-1" data-value="featured" aria-selected="true"><span>Featured</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
+          <li role="option" tabindex="-1" data-value="price-asc" aria-selected="false"><span>Price: Low to High</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
+          <li role="option" tabindex="-1" data-value="price-desc" aria-selected="false"><span>Price: High to Low</span><svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></li>
+        </ul>
       </div>
     </div>
   </div>
   <div id="demoNote" class="demo-note" hidden></div>
-  <div class="grid" id="grid">
-    <div class="loading"><div class="spinner"></div><span>Loading…</span></div>
+  <div class="grid" id="grid" aria-busy="true">
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
+    <div class="sk-card"><div class="sk-img"></div><div class="sk-line w1"></div><div class="sk-line w2"></div><div class="sk-line w3"></div></div>
   </div>
 </main>
 
@@ -530,7 +598,6 @@ html.dt-lock{ overflow:hidden; }
   </div>
 </aside>
 
-<script src="sale.js"></script>
 <script type="module">
 'use strict';
 
@@ -545,6 +612,22 @@ const WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14
 const PLACEHOLDER_IMG = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"%3E%3Crect fill="%23F1F1EE" width="400" height="500"/%3E%3C/svg%3E';
 
 function esc(str){ return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Cloudinary photo-ke chhoto + halka (f_auto,q_auto,w_xxx) kore anar helper. Kono karone load na hole nijei original-e fire jay. */
+function img(url, w){
+  const s = String(url || '');
+  const m = s.match(/^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/.+)$/);
+  return m ? `${m[1]}f_auto,q_auto,w_${w},c_limit/${m[2]}` : s;
+}
+function imgAttr(url, w, attr){
+  const t = img(url, w);
+  return `${attr || 'src'}="${esc(t)}"${t !== String(url || '') ? ` data-o="${esc(url)}"` : ''}`;
+}
+document.addEventListener('error', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'IMG' && el.dataset && el.dataset.o && el.getAttribute('src') !== el.dataset.o) el.src = el.dataset.o;
+}, true);
+const idle = (fn) => ('requestIdleCallback' in window) ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 900);
 
 function svgPlaceholder(label, tone){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect fill="${tone}" width="400" height="400"/><rect x="14" y="14" width="372" height="372" fill="none" stroke="rgba(10,10,10,.2)" stroke-width="2"/><text x="200" y="208" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="26" fill="rgba(10,10,10,.62)" text-anchor="middle">${label}</text></svg>`;
@@ -606,7 +689,11 @@ const secCount = document.getElementById('secCount');
 const demoNote = document.getElementById('demoNote');
 const catGrid = document.getElementById('catGrid');
 const searchInput = document.getElementById('searchInput');
-const sortSelect = document.getElementById('sortSelect');
+const searchClear = document.getElementById('searchClear');
+const sortWrap = document.getElementById('sortWrap');
+const sortBtn = document.getElementById('sortBtn');
+const sortMenu = document.getElementById('sortMenu');
+const sortLabel = document.getElementById('sortLabel');
 const bagBtn = document.getElementById('bagBtn');
 const bagBadge = document.getElementById('bagBadge');
 const menuBtn = document.getElementById('menuBtn');
@@ -615,7 +702,10 @@ const menuOverlay = document.getElementById('menuOverlay');
 const menuClose = document.getElementById('menuClose');
 const toastHost = document.getElementById('toastHost');
 
-/* ---------------- Firebase (dynamic import; falls back to demo items if blocked) --------------- */
+/* ---------------- Firebase config + FAST data loading ----------------
+   1) localStorage cache      -> repeat visit-e product ekdom sathe sathe dekhay
+   2) Firestore REST (1ta chhoto request, boro SDK download lage na) -> notun data
+   3) SDK shudhu fallback (REST fail korle). Tab abar khulle (45s por) REST diye refresh. */
 const firebaseConfig = {
   apiKey: "AIzaSyDWBiKKfOQHAhYW5DGVeC3e58IaI3Ltm9E",
   authDomain: "swoosh-database.firebaseapp.com",
@@ -626,24 +716,112 @@ const firebaseConfig = {
   measurementId: "G-6FV9QQF6LR"
 };
 
-async function boot(){
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+const CACHE_KEY = 'swoosh_products_v2';
+
+function fsVal(v){
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  if ('mapValue' in v){ const o = {}, f = v.mapValue.fields || {}; for (const k in f) o[k] = fsVal(f[k]); return o; }
+  return null;
+}
+
+async function fetchProductsREST(){
+  const out = [];
+  let token = '';
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 9000);
   try {
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js');
-    const { getFirestore, collection, doc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js');
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    // Admin panel-er "Sale offer" save korle ekhane live update hoy. Doc na thakle default offer (sale.js).
+    do {
+      const url = `${FS_BASE}/products?pageSize=300&key=${firebaseConfig.apiKey}` + (token ? `&pageToken=${encodeURIComponent(token)}` : '');
+      const r = await fetch(url, { signal: ctl.signal });
+      if (!r.ok) throw new Error('REST ' + r.status);
+      const j = await r.json();
+      (j.documents || []).forEach(d => {
+        const o = { id: d.name.split('/').pop() };
+        for (const k in (d.fields || {})) o[k] = fsVal(d.fields[k]);
+        out.push(o);
+      });
+      token = j.nextPageToken || '';
+    } while (token);
+  } finally { clearTimeout(timer); }
+  return out;
+}
+
+function slim(p){
+  return { id: p.id, name: p.name, brand: p.brand, price: p.price, gender: p.gender, type: p.type,
+    inStock: p.inStock, isNewArrival: p.isNewArrival, isPreorder: p.isPreorder, description: p.description,
+    photos: Array.isArray(p.photos) ? p.photos : [] };
+}
+function readCache(){
+  try { const j = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return j && Array.isArray(j.items) ? j.items : null; }
+  catch (e) { return null; }
+}
+function writeCache(list){
+  try { const s = JSON.stringify({ t: Date.now(), items: list.map(slim) }); if (s.length < 2500000) localStorage.setItem(CACHE_KEY, s); }
+  catch (e) { /* storage full / blocked */ }
+}
+function clearCache(){ try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
+
+function sigOf(list){
+  return list.map(p => [p.id, p.name, p.brand, p.price, p.gender, p.type, p.inStock, p.isNewArrival, p.isPreorder, p.description,
+    (p.photos || []).join('|')].join('\u0001')).join('\u0002');
+}
+
+let lastSig = null, restOk = false, lastFetch = 0;
+
+/* Data ashle ekhane-i dhoke. Age-r moto-i hole kichu re-render hoy na (flicker nai). */
+function applyProducts(list){
+  const isDemo = !list.length;
+  const arr = isDemo ? DEMO_PRODUCTS : list;
+  const sig = (isDemo ? 'demo:' : '') + sigOf(arr);
+  if (sig === lastSig) return;
+  lastSig = sig;
+  state.products = arr;
+  state.isDemo = isDemo;
+  if (isDemo) clearCache(); else writeCache(arr);
+  const ids = new Set(arr.map(p => p.id));
+  for (const id of cardCache.keys()) if (!ids.has(id)) cardCache.delete(id);
+  renderAll();
+}
+
+async function sdkFallback(){
+  try {
+    const [{ initializeApp }, { getFirestore, collection, doc, onSnapshot }] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js')
+    ]);
+    const db = getFirestore(initializeApp(firebaseConfig));
     onSnapshot(doc(db, 'settings', 'sale'), (snap) => { Sale.apply(snap.exists() ? snap.data() : null); }, () => {});
     onSnapshot(collection(db, 'products'), (snap) => {
-      const live = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (live.length){ state.products = live; state.isDemo = false; }
-      else { state.products = DEMO_PRODUCTS; state.isDemo = true; }
-      renderAll();
-    }, () => useDemo());
-  } catch (err) { useDemo(); }
+      applyProducts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }, () => { if (!state.products.length) applyProducts([]); });
+  } catch (err) { if (!state.products.length) applyProducts([]); }
 }
-function useDemo(){ state.products = DEMO_PRODUCTS; state.isDemo = true; renderAll(); }
-boot();
+
+async function refreshLive(){
+  lastFetch = Date.now();
+  if (Sale.fetchRemote) Sale.fetchRemote();
+  try { applyProducts(await fetchProductsREST()); restOk = true; }
+  catch (e) { if (!state.products.length) sdkFallback(); }
+}
+
+function boot(){
+  renderShell();                 // hero, title, category tiles -- data-r jonno opekkha na kore
+  renderCartBadge();
+  const cached = readCache();
+  if (cached && cached.length) applyProducts(cached);   // repeat visit: instant
+  lastFetch = Date.now();
+  if (Sale.fetchRemote) Sale.fetchRemote();
+  fetchProductsREST()
+    .then(list => { restOk = true; applyProducts(list); })
+    .catch(() => { restOk = false; sdkFallback(); });
+}
 
 /* ---------------- Filtering + sorting ---------------- */
 function inGender(p){ return !state.gender || p.gender === state.gender || p.gender === 'unisex'; }
@@ -669,22 +847,52 @@ function cartInfo(item){
 function sortList(list){
   if (state.sort !== 'price-asc' && state.sort !== 'price-desc') return list;
   const dir = state.sort === 'price-asc' ? 1 : -1;
-  return [...list].sort((a, b) => {
-    const av = Sale.priceInfo(a).nowNum, bv = Sale.priceInfo(b).nowNum;
-    if (av === null && bv === null) return 0;
-    if (av === null) return 1;
-    if (bv === null) return -1;
-    return (av - bv) * dir;
+  // sale price dhore sort; price age-i ber kore nei (comparator-e bar bar hishab hoy na)
+  const keyed = list.map((p, i) => ({ p, i, v: Sale.priceInfo(p).nowNum }));
+  keyed.sort((a, b) => {
+    if (a.v === null && b.v === null) return a.i - b.i;
+    if (a.v === null) return 1;
+    if (b.v === null) return -1;
+    return (a.v - b.v) * dir || a.i - b.i;
   });
+  return keyed.map(k => k.p);
+}
+
+/* ---- Search: shabdher shuru dhore match (hood -> Hoodie), name + brand + category + gender + description ---- */
+function normText(s){
+  return String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9ঀ-৿]+/g, ' ').trim();
+}
+const hayCache = new WeakMap();
+function haystack(p){
+  let h = hayCache.get(p);
+  if (h === undefined){
+    const g = p.gender === 'men' ? 'men mens man' : p.gender === 'women' ? 'women womens woman ladies girls' : p.gender === 'unisex' ? 'unisex' : '';
+    h = ' ' + normText(`${p.name || ''} ${p.brand || ''} ${TYPE_LABEL[p.type] || p.type || ''} ${g} ${p.description || ''}`) + ' ';
+    hayCache.set(p, h);
+  }
+  return h;
+}
+const SALE_WORDS = ['sale', 'discount', 'offer', 'off'];
+function matchesQuery(p, tokens){
+  const h = haystack(p);
+  for (const t of tokens){
+    if (h.includes(' ' + t)) continue;
+    // "sale" / "discount" likhle jei product-e discount cholche segulo
+    if (t.length >= 3 && SALE_WORDS.some(w => w.startsWith(t)) && Sale.priceInfo(p).pct > 0) continue;
+    return false;
+  }
+  return true;
 }
 
 function getFiltered(){
-  const s = state.search.trim().toLowerCase();
+  const tokens = state.search ? normText(state.search).split(' ').filter(Boolean) : [];
+  const searching = tokens.length > 0;
   const list = state.products.filter(p => {
     if (!inGender(p)) return false;
-    if (state.type && p.type !== state.type) return false;
-    if (s && !(`${p.name} ${p.brand || ''}`.toLowerCase().includes(s))) return false;
-    return true;
+    // search korle category tile ignore kora hoy (nahole onno category-r jinis khuje pawa jeto na)
+    if (state.type && p.type !== state.type && (state.mode === 'section' || !searching)) return false;
+    return !searching || matchesQuery(p, tokens);
   });
   return sortList(list);
 }
@@ -742,29 +950,38 @@ function renderCatGrid(){
       { value:'women', label:"Women's", tone:'#EFECE6' },
       { value:'unisex', label:'Unisex', tone:'#EAE7E1' },
     ];
-    catGrid.innerHTML = genderTiles.map(t => {
+    setHTML(catGrid, genderTiles.map(t => {
       const photo = t.value ? (representativePhotoForGender(t.value) || svgPlaceholder(t.label, t.tone)) : svgPlaceholder('View All', t.tone);
-      const active = state.gender === t.value;
       return `
-      <button class="cat-tile${active ? ' active' : ''}" type="button" data-gender-tile="${esc(t.value)}">
-        <div class="cat-tile-img"><img src="${esc(photo)}" alt="${esc(t.label)}" loading="lazy" decoding="async"></div>
+      <button class="cat-tile" type="button" data-gender-tile="${esc(t.value)}">
+        <div class="cat-tile-img"><img ${imgAttr(photo, 420)} alt="${esc(t.label)}" loading="lazy" decoding="async"></div>
         <span class="cat-tile-label">${esc(t.label)}</span>
       </button>`;
-    }).join('');
+    }).join(''));
+    syncCatActive();
     return;
   }
   const typeKeys = state.gender === 'men' ? MEN_TYPES : state.gender === 'women' ? WOMEN_TYPES : TYPE_OPTIONS.map(t => t[0]);
   const typeMap = Object.fromEntries(TYPE_OPTIONS.map(t => [t[0], t]));
   const tiles = [{ value:'', label:'All', tone:'#F1F1EE' }, ...typeKeys.map(k => ({ value:k, label:typeMap[k][1], tone:typeMap[k][2] }))];
-  catGrid.innerHTML = tiles.map(t => {
+  setHTML(catGrid, tiles.map(t => {
     const photo = t.value ? (representativePhoto(t.value) || svgPlaceholder(t.label, t.tone)) : svgPlaceholder('View All', t.tone);
-    const active = state.type === t.value;
     return `
-    <button class="cat-tile${active ? ' active' : ''}" type="button" data-type="${esc(t.value)}">
-      <div class="cat-tile-img"><img src="${esc(photo)}" alt="${esc(t.label)}" loading="lazy" decoding="async"></div>
+    <button class="cat-tile" type="button" data-type="${esc(t.value)}">
+      <div class="cat-tile-img"><img ${imgAttr(photo, 420)} alt="${esc(t.label)}" loading="lazy" decoding="async"></div>
       <span class="cat-tile-label">${esc(t.label)}</span>
     </button>`;
-  }).join('');
+  }).join(''));
+  syncCatActive();
+}
+/* Tile HTML "active" chhara banano hoy, tai tile chapleo chobi reload/flicker hoy na -- shudhu class bodlay */
+function setHTML(el, html){ if (el.__h !== html){ el.innerHTML = html; el.__h = html; } }
+function syncCatActive(){
+  const cur = state.mode === 'section' ? state.gender : state.type;
+  catGrid.querySelectorAll('.cat-tile').forEach(b => {
+    const val = state.mode === 'section' ? b.dataset.genderTile : b.dataset.type;
+    b.classList.toggle('active', val === cur);
+  });
 }
 function representativePhotoForGender(genderValue) {
   let fixedImg = '';
@@ -794,19 +1011,99 @@ function representativePhotoForGender(genderValue) {
 catGrid.addEventListener('click', (e) => {
   const btn = e.target.closest('.cat-tile');
   if (!btn) return;
+  clearSearch();   // category bachle purono search shoriye dei, nahole kichu bodlay na
   if (state.mode === 'section') state.gender = btn.dataset.genderTile;
   else state.type = btn.dataset.type;
   renderAll();
-  document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelector('.sec-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
-let searchDebounceTimer = null;
+/* ---------------- Search ---------------- */
+let searchTimer = 0;
+function applySearch(){
+  state.search = searchInput.value;
+  searchClear.hidden = !searchInput.value;
+  renderProducts();
+}
+function clearSearch(){
+  clearTimeout(searchTimer);
+  searchInput.value = '';
+  state.search = '';
+  searchClear.hidden = true;
+}
 searchInput.addEventListener('input', () => {
-  clearTimeout(searchDebounceTimer);
-  searchDebounceTimer = setTimeout(() => { state.search = searchInput.value; renderProducts(); }, 180);
+  searchClear.hidden = !searchInput.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applySearch, 90);
+});
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    clearTimeout(searchTimer);
+    applySearch();
+    searchInput.blur();                       // phone-er keyboard nambe
+    document.querySelector('.sec-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (e.key === 'Escape' && searchInput.value){
+    e.preventDefault();
+    clearSearch();
+    renderProducts();
+  }
+});
+searchClear.addEventListener('click', () => { clearSearch(); renderProducts(); searchInput.focus(); });
+// Back button / tab restore-e input-e lekha thake kintu list filter hoy na -- eta tar fix
+window.addEventListener('pageshow', () => { if (searchInput.value !== state.search) applySearch(); });
+grid.addEventListener('click', (e) => {
+  if (e.target.closest('[data-clear-search]')){ clearSearch(); renderProducts(); }
 });
 
-sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; renderProducts(); });
+/* ---------------- Sort dropdown ---------------- */
+const SORT_LABELS = { 'featured': 'Featured', 'price-asc': 'Price: Low to High', 'price-desc': 'Price: High to Low' };
+function sortItems(){ return [...sortMenu.querySelectorAll('[role="option"]')]; }
+function openSort(focusSelected){
+  sortWrap.classList.add('open');
+  sortBtn.setAttribute('aria-expanded', 'true');
+  if (focusSelected){
+    const sel = sortMenu.querySelector('[aria-selected="true"]') || sortItems()[0];
+    if (sel) sel.focus({ preventScroll: true });
+  }
+}
+function closeSort(returnFocus){
+  if (!sortWrap.classList.contains('open')) return;
+  sortWrap.classList.remove('open');
+  sortBtn.setAttribute('aria-expanded', 'false');
+  if (returnFocus) sortBtn.focus({ preventScroll: true });
+}
+function setSort(v){
+  if (!SORT_LABELS[v]) return;
+  const changed = state.sort !== v;
+  state.sort = v;
+  sortLabel.textContent = SORT_LABELS[v];
+  sortItems().forEach(li => li.setAttribute('aria-selected', li.dataset.value === v ? 'true' : 'false'));
+  if (changed) renderProducts();
+}
+sortBtn.addEventListener('click', () => { sortWrap.classList.contains('open') ? closeSort(false) : openSort(false); });
+sortBtn.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); openSort(true); }
+  else if (e.key === 'Escape' && sortWrap.classList.contains('open')){ e.preventDefault(); e.stopPropagation(); closeSort(true); }
+});
+sortMenu.addEventListener('click', (e) => {
+  const li = e.target.closest('[role="option"]');
+  if (!li) return;
+  setSort(li.dataset.value);
+  closeSort(true);
+});
+sortMenu.addEventListener('keydown', (e) => {
+  const items = sortItems();
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown'){ e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home'){ e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End'){ e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (i >= 0){ setSort(items[i].dataset.value); closeSort(true); } }
+  else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeSort(true); }
+  else if (e.key === 'Tab'){ closeSort(false); }
+});
+document.addEventListener('pointerdown', (e) => { if (!sortWrap.contains(e.target)) closeSort(false); });
 
 /* ---------------- Gender hero (uses a real product photo when available) ---------------- */
 function setHeroImage() {
@@ -862,6 +1159,7 @@ function renderShell(){
   } else {
     secTitle.textContent = state.type ? TYPE_LABEL[state.type] : (state.gender ? (state.gender === 'men' ? "Men's Collection" : "Women's Collection") : 'Editorial');
   }
+  baseTitle = secTitle.textContent;
   renderCatGrid();
   demoNote.hidden = !state.isDemo;
   if (state.isDemo && !demoNote.dataset.filled){
@@ -870,8 +1168,12 @@ function renderShell(){
   }
 }
 
+let baseTitle = '';
 function renderProducts(){
   const list = getFiltered();
+  const q = state.search.trim();
+  if (q) secTitle.textContent = `Results for “${q.length > 26 ? q.slice(0, 26) + '…' : q}”`;
+  else if (baseTitle) secTitle.textContent = baseTitle;
   secCount.textContent = `[ ${list.length} ITEM${list.length === 1 ? '' : 'S'} ]`;
   renderGrid(list);
   renderCartBadge();
@@ -900,8 +1202,10 @@ function cardHtml(p){
   const priceStr = showSale ? salePriceHtml(sale) : esc(p.price);
   return `
   <div class="card">
-    <div class="c-img" data-idx="0" data-photos="${esc(JSON.stringify(photos))}">
-      ${photos.map((url,i) => `<img src="${esc(url)}" class="main-img${i===0?' on':''}" alt="${esc(p.name)}" loading="lazy" decoding="async">`).join('')}
+    <div class="c-img" data-idx="0" data-pid="${esc(p.id)}">
+      ${photos.map((url,i) => i === 0
+        ? `<img ${imgAttr(url, 640)} class="main-img on" alt="${esc(p.name)}" loading="lazy" decoding="async">`
+        : `<img ${imgAttr(url, 640, 'data-src')} class="main-img" alt="" decoding="async">`).join('')}
       ${isPre ? '<span class="tag tag-pre">Pre-Order</span>' : p.isNewArrival ? '<span class="tag tag-new">New</span>' : '<span class="tag">Premium</span>'}
       ${showSale ? `<span class="tag-sale">-${sale.pct}% OFF</span>` : ''}
       ${multi ? `<div class="c-count">1/${photos.length}</div><button type="button" class="c-nav c-prev" aria-label="Previous photo">‹</button><button type="button" class="c-nav c-next" aria-label="Next photo">›</button><div class="c-dots">${photos.map((_,i)=>`<span class="c-dot${i===0?' on':''}" data-i="${i}"></span>`).join('')}</div>` : ''}
@@ -922,22 +1226,93 @@ function cardHtml(p){
   </div>`;
 }
 
-function renderGrid(list){
-  if (!list.length){
-    grid.innerHTML = `<div class="empty"><h3>No items found</h3><p>Try a different category or search term.</p></div>`;
-    return;
-  }
-  grid.innerHTML = list.map(cardHtml).join('');
-  observe();
+/* Card element-gulo id dhore rakha hoy: search/sort-e notun kore banay na, shudhu jayga bodlay (FLIP animation) */
+const cardCache = new Map();   // id -> { html, el, isNew }
+let renderedIds = [];
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+function ensureLoaded(cImg){
+  if (!cImg || cImg.dataset.l === '1') return;
+  cImg.dataset.l = '1';
+  cImg.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
 }
 
-let obs;
-function observe(){
-  if (obs) obs.disconnect();
-  obs = new IntersectionObserver(entries => {
-    entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('vis'); obs.unobserve(en.target); } });
-  }, { threshold: .06 });
-  document.querySelectorAll('.card').forEach(c => obs.observe(c));
+function renderGrid(list){
+  grid.removeAttribute('aria-busy');
+  if (!list.length){
+    const q = state.search.trim();
+    grid.innerHTML = `<div class="empty"><h3>No items found</h3><p>${q ? `Nothing matches “${esc(q)}”. Try a shorter word or another brand.` : 'Try a different category.'}</p>${q ? '<button type="button" class="empty-btn" data-clear-search>Clear search</button>' : ''}</div>`;
+    renderedIds = [];
+    return;
+  }
+  const animate = !reduceMotion.matches;
+  const vh = window.innerHeight;
+
+  // 1) ager position (FLIP-er "First")
+  const first = new Map();
+  if (animate && renderedIds.length){
+    for (const id of renderedIds){
+      const c = cardCache.get(id);
+      if (c && c.el.isConnected){
+        const r = c.el.getBoundingClientRect();
+        if (r.bottom > -300 && r.top < vh + 300) first.set(id, r);
+      }
+    }
+  }
+
+  // 2) card element ready (HTML bodlale-i notun kore banay)
+  const nextIds = [];
+  let anyNew = false;
+  const frag = document.createDocumentFragment();
+  for (const p of list){
+    const html = cardHtml(p);
+    let c = cardCache.get(p.id);
+    if (!c || c.html !== html){
+      const t = document.createElement('template');
+      t.innerHTML = html.trim();
+      c = { html, el: t.content.firstElementChild, isNew: true };
+      cardCache.set(p.id, c);
+      anyNew = true;
+    } else {
+      c.isNew = false;
+    }
+    nextIds.push(p.id);
+    frag.appendChild(c.el);
+  }
+
+  // 3) kichui na bodlale DOM-ei hat deya hobe na
+  const same = !anyNew && nextIds.length === renderedIds.length && nextIds.every((id, i) => id === renderedIds[i])
+    && grid.firstElementChild === cardCache.get(nextIds[0]).el;
+  if (same) return;
+  grid.replaceChildren(frag);
+  renderedIds = nextIds;
+
+  // 4) smooth animation: purono card nijer notun jayga-y bhese jay, notun card halka fade-up kore ashe
+  if (animate){
+    let n = 0;
+    nextIds.forEach((id) => {
+      const c = cardCache.get(id);
+      const f = first.get(id);
+      const l = c.el.getBoundingClientRect();
+      if (f && !c.isNew){
+        const dx = f.left - l.left, dy = f.top - l.top;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1){
+          c.el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+      } else if (n < 12 && l.top < vh && l.bottom > 0){
+        c.el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 340, delay: Math.min(n, 8) * 26, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        n++;
+      }
+    });
+  }
+
+  // 5) prothom 4-ta card-er chobi age ashe; baki card-er extra photo idle-e load hoy
+  nextIds.slice(0, 4).forEach((id) => {
+    const im = cardCache.get(id).el.querySelector('.main-img.on');
+    if (im && im.loading !== 'eager'){ im.loading = 'eager'; im.setAttribute('fetchpriority', 'high'); }
+  });
+  idle(() => nextIds.slice(0, 4).forEach((id) => { const c = cardCache.get(id); if (c) ensureLoaded(c.el.querySelector('.c-img')); }));
 }
 
 /* ---------------- Add to Bag ---------------- */
@@ -955,6 +1330,7 @@ grid.addEventListener('click', (e) => {
 
 /* ---------------- Multi-photo carousel ---------------- */
 function setActivePhoto(cImg, idx){
+  ensureLoaded(cImg);
   const imgs = cImg.querySelectorAll('.main-img');
   const total = imgs.length;
   if (!total) return;
@@ -985,13 +1361,18 @@ grid.addEventListener('click', (e) => {
     setActivePhoto(cImg, idx);
     return;
   }
-  let photosArr = [];
-  try { photosArr = JSON.parse(cImg.dataset.photos || '[]'); } catch (err) { photosArr = []; }
+  const prod = state.products.find(x => x.id === cImg.dataset.pid);
+  const photosArr = prod && Array.isArray(prod.photos) ? prod.photos : [];
   if (photosArr.length) openLightbox(photosArr, Number(cImg.dataset.idx || 0));
 });
 
+// Mouse/touch/keyboard card-e ashar sathe sathe baki photo gulo load shuru (swipe-e blank dekhabe na)
+grid.addEventListener('pointerover', (e) => { const c = e.target.closest('.c-img'); if (c) ensureLoaded(c); });
+grid.addEventListener('focusin', (e) => { const c = e.target.closest('.c-img'); if (c) ensureLoaded(c); });
+
 grid.addEventListener('touchstart', (e) => {
   const cImg = e.target.closest('.c-img');
+  if (cImg) ensureLoaded(cImg);
   galleryTouchX = cImg ? e.touches[0].clientX : null;
 }, { passive: true });
 
@@ -1017,7 +1398,7 @@ function openLightbox(photosArr, index){
   lightbox.classList.add('open'); document.body.style.overflow = 'hidden';
 }
 function renderLightbox(){
-  lbImg.src = lbPhotos[lbIndex];
+  { const o = lbPhotos[lbIndex], t = img(o, 1400); lbImg.dataset.o = t !== o ? o : ''; lbImg.src = t; }
   const multi = lbPhotos.length > 1;
   lbCounter.textContent = `${lbIndex+1} / ${lbPhotos.length}`;
   lbCounter.style.display = multi ? 'block' : 'none';
@@ -1082,7 +1463,7 @@ function detailsHtml(text){
 
 function setDetailsPhoto(i){
   dtIndex = ((i % dtPhotos.length) + dtPhotos.length) % dtPhotos.length;
-  dtHeroImg.src = dtPhotos[dtIndex];
+  { const o = dtPhotos[dtIndex], t = img(o, 1000); dtHeroImg.dataset.o = t !== o ? o : ''; dtHeroImg.src = t; }
   dtThumbs.querySelectorAll('.dt-thumb').forEach((t, n) => t.classList.toggle('on', n === dtIndex));
 }
 
@@ -1105,7 +1486,7 @@ function openDetails(p, trigger){
       : p.isNewArrival ? '<span class="dt-chip">New</span>' : '');
   dtSpecs.innerHTML = detailsHtml(p.description);
   dtThumbs.innerHTML = dtPhotos.length > 1
-    ? dtPhotos.map((u, i) => `<button type="button" class="dt-thumb" data-i="${i}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')
+    ? dtPhotos.map((u, i) => `<button type="button" class="dt-thumb" data-i="${i}" aria-label="Photo ${i + 1}"><img ${imgAttr(u, 160)} alt="" loading="lazy"></button>`).join('')
     : '';
   dtActions.innerHTML = `
     <button type="button" class="bag-add-btn" data-dt-add ${outOfStock ? 'disabled' : ''}>+ Add to Bag</button>
@@ -1200,7 +1581,7 @@ function showAddedToast(product){
   const el = document.createElement('div');
   el.className = 'toast';
   el.innerHTML = `
-    <img src="${esc((product.photos && product.photos[0]) || PLACEHOLDER_IMG)}" alt="">
+    <img ${imgAttr((product.photos && product.photos[0]) || PLACEHOLDER_IMG, 160)} alt="">
     <div class="toast-text"><b>${esc(product.name)}</b><span>Added to your bag</span></div>
     <button type="button" class="toast-action">View Bag</button>
   `;
@@ -1275,7 +1656,7 @@ function renderCartPanel(){
       const priceTxt = info.pct ? `<span class="cart-now">${esc(info.now)}</span><span class="cart-was">${esc(info.was)}</span>` : esc(i.price);
       return `
       <div class="cart-line">
-        <img class="cart-line-img" src="${esc(i.photo || PLACEHOLDER_IMG)}" alt="">
+        <img class="cart-line-img" ${imgAttr(i.photo || PLACEHOLDER_IMG, 160)} alt="">
         <div class="cart-line-info">
           <div class="cart-line-name">${esc(i.name)}</div>
           <div class="cart-line-meta">${i.brand ? esc(i.brand) + ' · ' : ''}${priceTxt}${i.qty > 1 ? ' × ' + i.qty : ''}${i.pre ? ' · <span class="cart-pre">Pre-Order</span>' : ''}</div>
@@ -1340,6 +1721,14 @@ window.addEventListener('scroll', () => {
   bttTicking = true;
   requestAnimationFrame(() => { btt.classList.toggle('show', scrollY > 600); bttTicking = false; });
 }, { passive: true });
+
+/* ---------------- Start ---------------- */
+// Tab abar khulle (45s+ por) notun product / sale rule REST diye ene dei
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && restOk && Date.now() - lastFetch > 45000) refreshLive();
+});
+if (searchInput.value) { state.search = searchInput.value; searchClear.hidden = false; }   // browser restore korle
+boot();   // shob kichu define howar pore, ekdom shesh-e
 </script>
 </body>
 </html>
