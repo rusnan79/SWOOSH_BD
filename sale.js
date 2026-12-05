@@ -22,7 +22,7 @@
   };
 
   /* Admin-e kono sale save kora na thakle ei offer-i cholbe.
-     Men + Women shob sneakers and Shawl 30%, Jackets/Hoodies/Sweaters 20%. */
+     Men + Women shob sneakers 30%, Jackets/Hoodies/Sweaters/Shawl 20%. */
   var DEFAULT_CONFIG = {
     active: true,
     title: 'Winter Sale',
@@ -36,7 +36,7 @@
     allActive: false,          // true hole SHOB product-e allPercent % discount
     allPercent: 0,
     // category-wise % (shob-product discount-er cheye egulo agey pay). 0 = ei category-te discount nai
-    discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 30 }
+    discounts: { sneakers: 30, jackets_hoodies: 20, hoodies_sweaters: 20, shawl: 20 }
   };
 
   /* ---------------- config ---------------- */
@@ -225,7 +225,7 @@
   function fetchRemote() {
     if (typeof fetch !== 'function') return Promise.resolve();
     var url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID +
-      '/databases/(default)/documents/settings/sale?key=' + API_KEY;
+      '/databases/(default)/documents/products/_sale_settings?key=' + API_KEY;   // products collection-er rule-i kaj kore, notun rule lage na
     return fetch(url).then(function (r) {
       if (r.status === 404) { apply(null); return; }   // admin ekhono kichu save kore ni -> default offer
       if (!r.ok) return;                               // rules/network somossha -> cache ba default-i thakbe
