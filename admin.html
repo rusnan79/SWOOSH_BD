@@ -1065,7 +1065,7 @@ function subscribeToProducts(){
   state.unsubscribeProducts = onSnapshot(
     collection(db, 'products'),
     (snapshot) => {
-      state.products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.products = snapshot.docs.filter(d => d.id.charAt(0) !== '_').map(d => ({ id: d.id, ...d.data() }));   // _sale_settings = sale config, product na
       state.products.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       state.loaded = true;
       renderAll();
@@ -1452,7 +1452,7 @@ let unsubscribeSale = null, saleSaving = false, previewTimer = null;
 
 function subscribeToSale(){
   if (unsubscribeSale) return;
-  unsubscribeSale = onSnapshot(doc(db, 'settings', 'sale'), (snap) => {
+  unsubscribeSale = onSnapshot(doc(db, 'products', '_sale_settings'), (snap) => {
     if (window.SwooshSale) window.SwooshSale.apply(snap.exists() ? snap.data() : null);
     renderSaleDot();
   }, (err) => { console.error(err); renderSaleDot(); });
@@ -1611,13 +1611,15 @@ saleForm.addEventListener('submit', async (e) => {
   saleSaveBtn.disabled = true;
   saleSaveSpinner.classList.remove('hidden');
   try {
-    await setDoc(doc(db, 'settings', 'sale'), { ...cfg, updatedAt: serverTimestamp() });
+    await setDoc(doc(db, 'products', '_sale_settings'), { ...cfg, updatedAt: serverTimestamp() });
     saleSaving = false;
     closeSaleModal();
     toast(cfg.active && Object.keys(cfg.discounts).length ? 'Sale saved — website-e live.' : 'Saved — sale ekhon OFF.', 'success');
   } catch (err){
     console.error(err);
-    toast('Could not save sale: ' + (err.message || 'unknown error') + ' — firestore.rules-e "settings" rule add korecho?', 'error');
+    toast(err && err.code === 'permission-denied'
+      ? 'Save hoyni: permission nai. Admin email diye login ache kina ar Firebase rules-e products-er write rule-e oi email ache kina dekho.'
+      : 'Could not save sale: ' + ((err && err.message) || 'unknown error'), 'error');
   } finally {
     saleSaving = false;
     saleSaveBtn.disabled = false;
