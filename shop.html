@@ -779,6 +779,7 @@ async function fetchProductsREST(){
       const j = await r.json();
       (j.documents || []).forEach(d => {
         const o = { id: d.name.split('/').pop() };
+        if (o.id.charAt(0) === '_') return;                 // _sale_settings = sale config, product na
         for (const k in (d.fields || {})) o[k] = fsVal(d.fields[k]);
         out.push(o);
       });
@@ -832,9 +833,9 @@ async function sdkFallback(){
       import('https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js')
     ]);
     const db = getFirestore(initializeApp(firebaseConfig));
-    onSnapshot(doc(db, 'settings', 'sale'), (snap) => { Sale.apply(snap.exists() ? snap.data() : null); }, () => {});
+    onSnapshot(doc(db, 'products', '_sale_settings'), (snap) => { Sale.apply(snap.exists() ? snap.data() : null); }, () => {});
     onSnapshot(collection(db, 'products'), (snap) => {
-      applyProducts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      applyProducts(snap.docs.filter(d => d.id.charAt(0) !== '_').map(d => ({ id: d.id, ...d.data() })));
     }, () => { if (!state.products.length) applyProducts([]); });
   } catch (err) { if (!state.products.length) applyProducts([]); }
 }
